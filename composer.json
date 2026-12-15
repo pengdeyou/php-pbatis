@@ -1,6 +1,6 @@
 {
-    "name": "hbatis/hbatis",
-    "description": "hbatis —— PHP 通用 ORM：Schema 元数据、SQL 表达式语言、方言编译、声明式 ORM，支持 SQLite / MySQL / PostgreSQL / Oracle / SQL Server",
+    "name": "pbatis/pbatis",
+    "description": "pbatis —— PHP 通用 ORM：Schema 元数据、SQL 表达式语言、方言编译、声明式 ORM，支持 SQLite / MySQL / PostgreSQL / Oracle / SQL Server",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -19,7 +19,7 @@
         "sharding",
         "migration"
     ],
-    "homepage": "https://github.com/pengdeyou/hbatis",
+    "homepage": "https://github.com/pengdeyou/php-pbatis",
     "authors": [
         {
             "name": "Dayu",
@@ -35,7 +35,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Hbatis\\": "src/"
+            "Pbatis\\": "src/"
         },
         "files": [
             "src/functions.php"
@@ -43,7 +43,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Hbatis\\Tests\\": "tests/"
+            "Pbatis\\Tests\\": "tests/"
         }
     },
     "scripts": {
@@ -55,8 +55,8 @@
         "sort-packages": true
     },
     "support": {
-        "issues": "https://github.com/pengdeyou/hbatis/issues",
-        "source": "https://github.com/pengdeyou/hbatis"
+        "issues": "https://github.com/pengdeyou/php-pbatis/issues",
+        "source": "https://github.com/pengdeyou/php-pbatis"
     },
     "suggest": {
         "ext-redis": "使用 RedisCache 二级缓存时需要（默认使用进程内 ArrayCache，无需任何外部服务）"

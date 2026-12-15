@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Cache\ArrayCache;
-use Hbatis\Engine;
-use Hbatis\Event\Event;
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\DiscriminatorColumn;
-use Hbatis\Orm\Attribute\DiscriminatorValue;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\Inheritance;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\Attribute\TenantId;
-use Hbatis\Orm\MetadataRegistry;
-use Hbatis\Orm\Model;
-use Hbatis\Orm\SessionFactory;
-use Hbatis\Orm\Tenant\TenantContext;
+use Pbatis\Cache\ArrayCache;
+use Pbatis\Engine;
+use Pbatis\Event\Event;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\DiscriminatorColumn;
+use Pbatis\Orm\Attribute\DiscriminatorValue;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\Inheritance;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\Attribute\TenantId;
+use Pbatis\Orm\MetadataRegistry;
+use Pbatis\Orm\Model;
+use Pbatis\Orm\SessionFactory;
+use Pbatis\Orm\Tenant\TenantContext;
 use PHPUnit\Framework\TestCase;
 
 /** 可缓存实体。 */
@@ -225,9 +225,9 @@ class CacheTest extends TestCase
         $warm->close();
 
         // 绕过 ORM 的原生写入同样要失效
-        $table = new \Hbatis\Schema\Table('cache_items');
+        $table = new \Pbatis\Schema\Table('cache_items');
         $this->engine->execute(
-            (new \Hbatis\Sql\Insert($table))->values([
+            (new \Pbatis\Sql\Insert($table))->values([
                 'name' => '原生',
                 'qty' => 9,
             ])

@@ -1,11 +1,11 @@
-# hbatis
+# pbatis
 
-[![CI](https://github.com/pengdeyou/hbatis/actions/workflows/tests.yml/badge.svg)](https://github.com/pengdeyou/hbatis/actions/workflows/tests.yml)
-[![Packagist](https://img.shields.io/packagist/v/hbatis/hbatis.svg)](https://packagist.org/packages/hbatis/hbatis)
-[![Gitee](https://gitee.com/phpbatis/hbatis/raw/master/README.md?giteeplugin=1)](https://gitee.com/phpbatis/hbatis)
+[![CI](https://github.com/pengdeyou/php-pbatis/actions/workflows/tests.yml/badge.svg)](https://github.com/pengdeyou/php-pbatis/actions/workflows/tests.yml)
+[![Packagist](https://img.shields.io/packagist/v/pbatis/pbatis.svg)](https://packagist.org/packages/pbatis/pbatis)
+[![Gitee](https://gitee.com/phpbatis/pbatis/raw/master/README.md?giteeplugin=1)](https://gitee.com/phpbatis/pbatis)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**hbatis —— PHP 通用 ORM。** 参考 [PyBatis](https://github.com/scitix/pbatis)（Python 版）的架构与用法设计，提供 Schema 元数据、SQL 表达式语言、方言编译、连接池与声明式 ORM。
+**pbatis —— PHP 通用 ORM。** 参考 [PyBatis](https://github.com/scitix/pbatis)（Python 版）的架构与用法设计，提供 Schema 元数据、SQL 表达式语言、方言编译、连接池与声明式 ORM。
 
 > PHP 8.1+ ｜ 仅依赖 `ext-pdo` ｜ 支持 SQLite / MySQL / PostgreSQL / Oracle / SQL Server
 
@@ -43,7 +43,7 @@
 ## 安装
 
 ```bash
-composer require hbatis/hbatis
+composer require pbatis/pbatis
 ```
 
 按需启用 PDO 驱动：
@@ -70,9 +70,9 @@ composer test        # 或 vendor/bin/phpunit
 <?php
 require 'vendor/autoload.php';
 
-use Hbatis\Schema\{MetaData, Table, Column};
-use Hbatis\Types\{IntegerType, StringType};
-use function Hbatis\{create_engine, select, insert};
+use Pbatis\Schema\{MetaData, Table, Column};
+use Pbatis\Types\{IntegerType, StringType};
+use function Pbatis\{create_engine, select, insert};
 
 // 1. 定义表结构（Schema）
 $metadata = new MetaData();
@@ -151,7 +151,7 @@ $conn->close();
 ### Schema —— 表与列定义
 
 ```php
-use Hbatis\Schema\{MetaData, Table, Column, ForeignKey, Index, UniqueConstraint, CheckConstraint};
+use Pbatis\Schema\{MetaData, Table, Column, ForeignKey, Index, UniqueConstraint, CheckConstraint};
 
 $metadata = new MetaData();
 
@@ -206,7 +206,7 @@ $products->name->eq('手机')   // 直接参与条件拼装
 
 > 表自身的属性已改为取值器，避免遮蔽同名列：
 > `$products->getName()`（表名）、`$products->getAlias()`（别名）、`$products->getMetadata()`（元数据）。
-> 访问不存在的列会直接抛出 `HbatisException`（`表 products 没有列 "xxx"`），而不是等到 SQL 执行才报错。
+> 访问不存在的列会直接抛出 `PbatisException`（`表 products 没有列 "xxx"`），而不是等到 SQL 执行才报错。
 
 ### 数据类型速查
 
@@ -228,7 +228,7 @@ $products->name->eq('手机')   // 直接参与条件拼装
 ### 增（INSERT）
 
 ```php
-use function Hbatis\insert;
+use function Pbatis\insert;
 
 // 单行
 $result = $conn->execute(insert($users)->values(['name' => '张三', 'email' => 'a@example.com']));
@@ -257,7 +257,7 @@ $stmt = insert($users)->values(['name' => '回写'])->returning($users->id);
 ### 删（DELETE）
 
 ```php
-use function Hbatis\delete;
+use function Pbatis\delete;
 
 $conn->execute(delete($users)->where($users->id->eq(5)));
 $conn->execute(
@@ -270,7 +270,7 @@ $conn->execute(
 ### 改（UPDATE）
 
 ```php
-use function Hbatis\update;
+use function Pbatis\update;
 
 $conn->execute(
     update($users)
@@ -290,7 +290,7 @@ $conn->execute(
 ### 查（SELECT）
 
 ```php
-use function Hbatis\select;
+use function Pbatis\select;
 
 $stmt = select($users)->where($users->active->eq(true));
 $stmt = select($users)->orderBy($users->createdAt->desc(), $users->id->asc());
@@ -337,7 +337,7 @@ $stmt = select($users)->cte('recent', $recentQuery);
 
 ```php
 // AND / OR 组合
-use function Hbatis\{and_, or_, not_};
+use function Pbatis\{and_, or_, not_};
 
 $stmt = select($users)->where(
     ClauseList::of($users->age->ge(18))
@@ -392,7 +392,7 @@ $stmt = select($employees->name->label('emp'), $managers->name->label('mgr'))
 `$列->rowNumber() / rank() / dense_rank() / lag() / lead() / ntile() / first_value() / last_value()` 返回函数调用，用 `->over(Window)` 附加窗口定义；聚合函数同样支持。
 
 ```php
-use Hbatis\Sql\Window;
+use Pbatis\Sql\Window;
 
 $window = Window::of()
     ->partitionBy($sales->dept)
@@ -453,8 +453,8 @@ PHP 用**原生属性（Attribute）**代替 Python 装饰器，语义与 PyBati
 ### 一对多（One-to-Many）
 
 ```php
-use Hbatis\Orm\Attribute\{Entity, Table, Column, Id, ManyToOne, OneToMany};
-use Hbatis\Orm\Model;
+use Pbatis\Orm\Attribute\{Entity, Table, Column, Id, ManyToOne, OneToMany};
+use Pbatis\Orm\Model;
 
 #[Entity]
 #[Table('authors')]
@@ -529,7 +529,7 @@ class Student extends Model
 
 ### 属性对照
 
-| PyBatis | hbatis（PHP Attribute） |
+| PyBatis | pbatis（PHP Attribute） |
 | --- | --- |
 | `class User(Base)` | `class User extends Model` + `#[Entity]` |
 | `__tablename__ = "users"` | `#[Table('users')]` |
@@ -590,7 +590,7 @@ $session->restore($item);      // UPDATE deleted = false
 `#[TenantId]` 标记租户列。插入时自动取 `TenantContext`；读写自动附加租户条件；未设置上下文时访问租户实体直接抛错，避免跨租户泄漏。
 
 ```php
-use Hbatis\Orm\Tenant\TenantContext;
+use Pbatis\Orm\Tenant\TenantContext;
 
 #[TenantId]
 #[Column('tenant_id')]
@@ -681,7 +681,7 @@ class CreditPayment extends Payment {
 ## Session 与生命周期
 
 ```php
-use Hbatis\Orm\SessionFactory;
+use Pbatis\Orm\SessionFactory;
 
 $factory = SessionFactory::builder()->engine($engine)->build();
 $factory->createAll();               // 按实体元数据建表
@@ -759,7 +759,7 @@ $session->bulkRemove([$a, $b]);
 会话内的一级缓存只覆盖单个 Session；挂载二级缓存后，跨会话的查询结果也能复用。
 
 ```php
-use Hbatis\Cache\ArrayCache;
+use Pbatis\Cache\ArrayCache;
 
 // 方式一：构造时开启
 $engine = new Engine('sqlite:///:memory:', ['cache' => ['max_entries' => 2000, 'ttl' => 60]]);
@@ -782,10 +782,10 @@ $engine->setCache(new ArrayCache(maxEntries: 2000, defaultTtl: 60));
 **接 Redis（跨进程共享，FPM 部署必备）**
 
 ```php
-use Hbatis\Cache\RedisCache;
+use Pbatis\Cache\RedisCache;
 
 // 依赖 phpredis 扩展（ext-redis）
-$cache = RedisCache::fromUrl('redis://127.0.0.1:6379', prefix: 'hbatis', defaultTtl: 60);
+$cache = RedisCache::fromUrl('redis://127.0.0.1:6379', prefix: 'pbatis', defaultTtl: 60);
 $engine->setCache($cache);
 
 // 也可构造参数方式
@@ -796,10 +796,10 @@ $engine = new Engine('mysql://...', ['cache' => $cache]);
 序列化走 `CacheSerializer` SPI：默认 `JsonSerializer`（可读、跨语言，DateTime 带类型标记还原），
 需要无损保存任意 PHP 值时换 `PhpSerializer`。
 
-外部缓存（Redis / Memcached）只需实现 `Hbatis\Cache\CacheInterface`：
+外部缓存（Redis / Memcached）只需实现 `Pbatis\Cache\CacheInterface`：
 
 ```php
-final class RedisCache implements \Hbatis\Cache\CacheInterface
+final class RedisCache implements \Pbatis\Cache\CacheInterface
 {
     public function get(string $namespace, string $key, mixed $default = null): mixed { /* ... */ }
     public function set(string $namespace, string $key, mixed $value, ?int $ttl = null): void { /* ... */ }
@@ -860,8 +860,8 @@ $engine = new Engine('mysql://user:pass@master:3306/db', [
 支持三种调用形态：存储过程、标量函数、表函数。
 
 ```php
-use Hbatis\Sql\ProcedureParam;
-use Hbatis\Types\IntegerType;
+use Pbatis\Sql\ProcedureParam;
+use Pbatis\Types\IntegerType;
 
 // 存储过程（走主库，可参与事务）
 $engine->callProcedure('add_order', [1, '张三']);
@@ -952,9 +952,9 @@ $rows = $session->query(Order::class)->all();   // 跨分片查询并合并结�
 迁移提供版本登记、可审查脚本与破坏性变更保护。
 
 ```php
-use Hbatis\Schema\Migration\{Migration, MigrationRunner, AddColumn, DropColumn};
-use Hbatis\Schema\Column;
-use Hbatis\Types\StringType;
+use Pbatis\Schema\Migration\{Migration, MigrationRunner, AddColumn, DropColumn};
+use Pbatis\Schema\Column;
+use Pbatis\Types\StringType;
 
 $runner = new MigrationRunner($engine, [
     Migration::make('20260101_001', '给用户表加昵称', [
@@ -974,7 +974,7 @@ $runner->rollback();        // 回滚最近一次
 
 | 项 | 规则 |
 | --- | --- |
-| 版本登记 | 已应用的版本记录在 `hbatis_schema_version` 表，重复执行不会重复应用 |
+| 版本登记 | 已应用的版本记录在 `pbatis_schema_version` 表，重复执行不会重复应用 |
 | 排序 | 按版本号升序应用（建议用零填充的可排序版本号） |
 | 破坏性变更 | 删列 / 改类型默认**拒绝执行**，需显式 `allowDestructive(true)` 放行 |
 | 执行方式 | 逐条自动提交，**不在单个事务内**（MySQL 的 DDL 本就不可回滚；PostgreSQL 上 PDO 的 DDL 与事务组合会污染事务状态） |
@@ -1038,13 +1038,13 @@ $session->refresh($user);
 | 字符串类型 | `VARCHAR(n)` | `VARCHAR(n)` | `VARCHAR(n)` | `VARCHAR2(n)` | `NVARCHAR(n)` |
 | JSON | `JSONB` | `JSON` | `TEXT` | `CLOB` | `NVARCHAR(MAX)` |
 
-方言类位于 `Hbatis\Dialect\`，可继承 `Dialect` 覆写渲染方法扩展。
+方言类位于 `Pbatis\Dialect\`，可继承 `Dialect` 覆写渲染方法扩展。
 
 ---
 
 ## 与 PyBatis 用法对照
 
-| PyBatis（Python） | hbatis（PHP） | 说明 |
+| PyBatis（Python） | pbatis（PHP） | 说明 |
 | --- | --- | --- |
 | `users.c.id` | `$users->id` | 列访问器一致 |
 | `users.c.id == 5` | `$users->id->eq(5)` | **PHP 无法重载 `==`**，改用显式方法 |
@@ -1069,7 +1069,7 @@ $session->refresh($user);
 ## 扩展：雪花 ID
 
 ```php
-use Hbatis\Ext\Snowflake;
+use Pbatis\Ext\Snowflake;
 
 $snowflake = new Snowflake(workerId: 1, datacenterId: 1);
 $entity->id = $snowflake->nextId();     // 分布式唯一 ID（int 64 位）
@@ -1084,7 +1084,7 @@ $entity->id = $snowflake->nextId();     // 分布式唯一 ID（int 64 位）
 对应 PyBatis 的 `event.listen(target, "event_name", fn)`。在 `Engine` 上注册监听器，可在 SQL 执行、事务、连接池借还等环节挂钩。
 
 ```php
-use Hbatis\Event\Event;
+use Pbatis\Event\Event;
 
 // SQL 执行前（返回字符串可改写 SQL）
 $engine->on(Event::BEFORE_CURSOR_EXECUTE, function (Connection $conn, CompiledStatement $st) {

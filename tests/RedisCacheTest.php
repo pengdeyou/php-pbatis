@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Cache\JsonSerializer;
-use Hbatis\Cache\PhpSerializer;
-use Hbatis\Cache\RedisCache;
-use Hbatis\Engine;
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\MetadataRegistry;
-use Hbatis\Orm\Model;
-use Hbatis\Orm\SessionFactory;
+use Pbatis\Cache\JsonSerializer;
+use Pbatis\Cache\PhpSerializer;
+use Pbatis\Cache\RedisCache;
+use Pbatis\Engine;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\MetadataRegistry;
+use Pbatis\Orm\Model;
+use Pbatis\Orm\SessionFactory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -48,7 +48,7 @@ class RedisCacheTest extends TestCase
     {
         $url = getenv('HBATIS_IT_REDIS_URL') ?: 'redis://127.0.0.1:6399';
         try {
-            $this->cache = RedisCache::fromUrl($url, prefix: 'hbatis_test_' . getmypid());
+            $this->cache = RedisCache::fromUrl($url, prefix: 'pbatis_test_' . getmypid());
         } catch (\Throwable $e) {
             $this->markTestSkipped('Redis 不可用：' . $e->getMessage());
         }
@@ -105,7 +105,7 @@ class RedisCacheTest extends TestCase
     public function testIsSharedAcrossInstances(): void
     {
         $url = getenv('HBATIS_IT_REDIS_URL') ?: 'redis://127.0.0.1:6399';
-        $prefix = 'hbatis_shared_' . getmypid();
+        $prefix = 'pbatis_shared_' . getmypid();
         $first = RedisCache::fromUrl($url, prefix: $prefix);
         $first->set('ns', 'k', ['v' => 1]);
 
@@ -131,7 +131,7 @@ class RedisCacheTest extends TestCase
     public function testEngineUsesRedisCacheAcrossEngines(): void
     {
         $url = getenv('HBATIS_IT_REDIS_URL') ?: 'redis://127.0.0.1:6399';
-        $prefix = 'hbatis_engine_' . getmypid();
+        $prefix = 'pbatis_engine_' . getmypid();
         $cache = RedisCache::fromUrl($url, prefix: $prefix);
         $cache->clear();
 

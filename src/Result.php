@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis;
+namespace Pbatis;
 
 /**
  * 执行结果。
@@ -61,7 +61,7 @@ class Result
     public function one(): ?array
     {
         if (count($this->rows) > 1) {
-            throw new \Hbatis\Orm\Exception\HbatisException(
+            throw new \Pbatis\Orm\Exception\PbatisException(
                 '期望一行，实际返回 ' . count($this->rows) . ' 行');
         }
         return $this->first();

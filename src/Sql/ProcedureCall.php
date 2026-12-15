@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
 /**
  * 存储过程 / 函数调用。

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
-use Hbatis\Schema\Table;
+use Pbatis\Schema\Table;
 
 /** INSERT 语句。 */
 class Insert implements SqlElement
@@ -80,7 +80,7 @@ class Insert implements SqlElement
     public function onConflictDoUpdate(array $conflictColumns, array $updateColumns = []): self
     {
         if ($conflictColumns === []) {
-            throw new \Hbatis\Orm\Exception\HbatisException('UPSERT 必须指定冲突列');
+            throw new \Pbatis\Orm\Exception\PbatisException('UPSERT 必须指定冲突列');
         }
         $this->conflictColumns = $conflictColumns;
         $this->updateColumns = $updateColumns;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
 /**
  * 反透视（UNPIVOT）定义。
@@ -27,7 +27,7 @@ class Unpivot implements SqlElement
         public readonly string $valueColumn = 'value',
     ) {
         if ($valueColumns === []) {
-            throw new \Hbatis\Orm\Exception\HbatisException('UNPIVOT 至少需要一个待展开列');
+            throw new \Pbatis\Orm\Exception\PbatisException('UNPIVOT 至少需要一个待展开列');
         }
     }
 }

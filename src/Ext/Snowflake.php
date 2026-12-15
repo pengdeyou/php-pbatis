@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Ext;
+namespace Pbatis\Ext;
 
 /**
  * 雪花 ID 生成器（分布式唯一 ID）。

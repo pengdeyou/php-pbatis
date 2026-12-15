@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Orm\Exception\HbatisException;
+use Pbatis\Orm\Exception\PbatisException;
 
-use function Hbatis\select;
+use function Pbatis\select;
 
 /**
  * 表的列快捷访问与 FROM 推断。
@@ -36,7 +36,7 @@ class TableShortcutTest extends Fixtures
         $short = $this->users->name;
         $long = $this->users->name;
 
-        $this->assertInstanceOf(\Hbatis\Sql\ColumnRef::class, $short);
+        $this->assertInstanceOf(\Pbatis\Sql\ColumnRef::class, $short);
         $this->assertSame($long->getName(), $short->getName());
         $this->assertSame($long->getTable(), $short->getTable());
         $this->assertSame(
@@ -167,8 +167,8 @@ class TableShortcutTest extends Fixtures
             'not_like' => 'notLike', 'is_null' => 'isNull', 'set_case' => 'setCase',
         ];
         $classes = [
-            \Hbatis\Sql\Select::class, \Hbatis\Orm\Query::class, \Hbatis\Orm\Session::class,
-            \Hbatis\Schema\MetaData::class, \Hbatis\Sql\ColumnRef::class, \Hbatis\Sql\Update::class,
+            \Pbatis\Sql\Select::class, \Pbatis\Orm\Query::class, \Pbatis\Orm\Session::class,
+            \Pbatis\Schema\MetaData::class, \Pbatis\Sql\ColumnRef::class, \Pbatis\Sql\Update::class,
         ];
         foreach ($aliases as $old => $new) {
             $found = false;
@@ -201,7 +201,7 @@ class TableShortcutTest extends Fixtures
     {
         $this->seedUsers();
         $this->engine->execute(
-            (new \Hbatis\Sql\Insert($this->addresses))->values([['user_id' => 1, 'city' => '深圳']])
+            (new \Pbatis\Sql\Insert($this->addresses))->values([['user_id' => 1, 'city' => '深圳']])
         );
 
         $rows = $this->engine->execute(
@@ -219,7 +219,7 @@ class TableShortcutTest extends Fixtures
 
     public function testBracketAccessReturnsColumnRef(): void
     {
-        $this->assertInstanceOf(\Hbatis\Sql\ColumnRef::class, $this->users['name']);
+        $this->assertInstanceOf(\Pbatis\Sql\ColumnRef::class, $this->users['name']);
         $this->assertSame($this->users->name->getName(), $this->users['name']->getName());
         $this->assertTrue(isset($this->users['name']));
         $this->assertFalse(isset($this->users['no_such_column']));
@@ -231,14 +231,14 @@ class TableShortcutTest extends Fixtures
 
     public function testBracketWriteIsRejected(): void
     {
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->users['name'] = 'x';
     }
 
     public function testColumnValidationOnlyAppliesToTablesWithColumnDefinitions(): void
     {
         // 登记了列定义的表：列不存在时立刻报错
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessageMatches('/没有列 "no_such_column"/');
         $this->users->no_such_column;
     }
@@ -246,9 +246,9 @@ class TableShortcutTest extends Fixtures
     public function testAdHocTableWithoutColumnDefinitionsIsPermissive(): void
     {
         // 临时构造的表没有列元数据，无从校验 —— 不能拦
-        $adhoc = new \Hbatis\Schema\Table('adhoc_items');
+        $adhoc = new \Pbatis\Schema\Table('adhoc_items');
         $ref = $adhoc->whatever;
-        $this->assertInstanceOf(\Hbatis\Sql\ColumnRef::class, $ref);
+        $this->assertInstanceOf(\Pbatis\Sql\ColumnRef::class, $ref);
         $this->assertSame('whatever', $ref->getName());
         $this->assertSame('adhoc_items', $adhoc->getName());
     }

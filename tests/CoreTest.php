@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Sql\CaseExpression;
-use Hbatis\Sql\ColumnRef;
-use Hbatis\Sql\FunctionCall;
+use Pbatis\Sql\CaseExpression;
+use Pbatis\Sql\ColumnRef;
+use Pbatis\Sql\FunctionCall;
 use PHPUnit\Framework\TestCase;
 
-use function Hbatis\delete;
-use function Hbatis\insert;
-use function Hbatis\select;
-use function Hbatis\update;
+use function Pbatis\delete;
+use function Pbatis\insert;
+use function Pbatis\select;
+use function Pbatis\update;
 
 /** 核心层测试：SQL 表达式语言与 Schema。 */
 class CoreTest extends Fixtures
@@ -59,7 +59,7 @@ class CoreTest extends Fixtures
         $connection = $this->engine->connect();
         $result = $connection->execute(
             select($this->users)->where(
-                \Hbatis\Sql\ClauseList::of($this->users->age->ge(25))
+                \Pbatis\Sql\ClauseList::of($this->users->age->ge(25))
                     ->and($this->users->age->eq(40))
             )
         );
@@ -67,7 +67,7 @@ class CoreTest extends Fixtures
 
         $result = $connection->execute(
             select($this->users)->where(
-                \Hbatis\Sql\ClauseList::of($this->users->name->eq('张三'))
+                \Pbatis\Sql\ClauseList::of($this->users->name->eq('张三'))
                     ->or($this->users->name->eq('李四'))
             )
         );
@@ -130,13 +130,13 @@ class CoreTest extends Fixtures
 
     public function testUpdateWithoutWhereIsRejected(): void
     {
-        $this->expectException(\Hbatis\Orm\Exception\HbatisException::class);
+        $this->expectException(\Pbatis\Orm\Exception\PbatisException::class);
         $this->engine->execute(update($this->users)->values(['name' => 'x']));
     }
 
     public function testDeleteWithoutWhereIsRejected(): void
     {
-        $this->expectException(\Hbatis\Orm\Exception\HbatisException::class);
+        $this->expectException(\Pbatis\Orm\Exception\PbatisException::class);
         $this->engine->execute(delete($this->users));
     }
 
@@ -231,7 +231,7 @@ class CoreTest extends Fixtures
             (new FunctionCall('COUNT', [new ColumnRef(null, '*')]))->label('cnt')
         )->selectFrom($this->users)->groupBy($this->users->active);
         $result = $connection->execute(
-            select(new ColumnRef(null, 'cnt'))->selectFrom((new \Hbatis\Schema\Table('t')))
+            select(new ColumnRef(null, 'cnt'))->selectFrom((new \Pbatis\Schema\Table('t')))
                 ->cte('t', $cte)
         );
         $this->assertCount(1, $result->all());
@@ -243,8 +243,8 @@ class CoreTest extends Fixtures
         $this->seedUsers();
         $connection = $this->engine->connect();
         $case = CaseExpression::of()
-            ->when($this->users->age->lt(30), \Hbatis\Sql\Literal::of("'年轻'"))
-            ->otherwise(\Hbatis\Sql\Literal::of("'成熟'"))
+            ->when($this->users->age->lt(30), \Pbatis\Sql\Literal::of("'年轻'"))
+            ->otherwise(\Pbatis\Sql\Literal::of("'成熟'"))
             ->label('level');
         $result = $connection->execute(select($case)->selectFrom($this->users));
         $levels = array_column($result->all(), 'level');
@@ -296,7 +296,7 @@ class CoreTest extends Fixtures
         $this->assertContains('name', $reflected->getColumnNames());
 
         $this->metadata->dropAll($this->engine);
-        $this->expectException(\Hbatis\Orm\Exception\HbatisException::class);
+        $this->expectException(\Pbatis\Orm\Exception\PbatisException::class);
         $this->metadata->reflect($this->engine, 'users');
     }
 }

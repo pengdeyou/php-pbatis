@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Orm\Sharding\ShardedSession;
+use Pbatis\Engine;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Orm\Sharding\ShardedSession;
 
 /**
  * 会话工厂。
@@ -19,10 +19,10 @@ use Hbatis\Orm\Sharding\ShardedSession;
 class SessionFactory
 {
     /**
-     * @param \Hbatis\Orm\Interceptor\SessionInterceptor[] $interceptors
+     * @param \Pbatis\Orm\Interceptor\SessionInterceptor[] $interceptors
      */
     /**
-     * @param \Hbatis\Orm\Interceptor\SessionInterceptor[] $interceptors
+     * @param \Pbatis\Orm\Interceptor\SessionInterceptor[] $interceptors
      * @param array<string, Engine> $shards 分片 → 引擎（配置后开启水平分片）
      */
     public function __construct(
@@ -68,7 +68,7 @@ class SessionFactory
     {
         if ($this->shards !== []) {
             if ($this->shardColumn === null) {
-                throw HbatisException::argumentError('分片会话必须指定分片键列');
+                throw PbatisException::argumentError('分片会话必须指定分片键列');
             }
             return new ShardedSession(
                 $this->engine,
@@ -105,9 +105,9 @@ class SessionFactory
                 }
             }
         }
-        $schema = new \Hbatis\Schema\MetaData();
+        $schema = new \Pbatis\Schema\MetaData();
         foreach ($columnsByTable as $tableName => $columns) {
-            $table = new \Hbatis\Schema\Table($tableName);
+            $table = new \Pbatis\Schema\Table($tableName);
             foreach ($columns as $column) {
                 $table->appendColumn($column);
             }

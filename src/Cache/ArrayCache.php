@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Cache;
+namespace Pbatis\Cache;
 
 /**
  * 进程内二级缓存实现（LRU + TTL）。

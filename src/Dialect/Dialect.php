@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Dialect;
+namespace Pbatis\Dialect;
 
-use Hbatis\Schema\Column;
-use Hbatis\Types\Type;
+use Pbatis\Schema\Column;
+use Pbatis\Types\Type;
 
 /**
  * 方言：负责标识符引号、DDL 类型渲染、分页语法等数据库差异。
@@ -213,7 +213,7 @@ abstract class Dialect
 
     public function renderDefaultValue(mixed $value, ?Column $column = null): string
     {
-        if ($column !== null && $column->type instanceof \Hbatis\Types\BooleanType) {
+        if ($column !== null && $column->type instanceof \Pbatis\Types\BooleanType) {
             // PostgreSQL / Oracle 的 BOOLEAN 不接受 1 / 0
             $name = $this->getName();
             if ($name === 'postgresql' || $name === 'oracle') {

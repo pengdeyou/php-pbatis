@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema\Migration;
+namespace Pbatis\Schema\Migration;
 
-use Hbatis\Dialect\Dialect;
-use Hbatis\Schema\Index;
+use Pbatis\Dialect\Dialect;
+use Pbatis\Schema\Index;
 
 /** 新建索引（非破坏性）。 */
 final class CreateIndex extends Change

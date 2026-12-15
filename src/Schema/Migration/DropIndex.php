@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema\Migration;
+namespace Pbatis\Schema\Migration;
 
-use Hbatis\Dialect\Dialect;
+use Pbatis\Dialect\Dialect;
 
 /** 删除索引（非破坏性：不影响数据）。 */
 final class DropIndex extends Change

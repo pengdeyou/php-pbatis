@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\Model;
-use Hbatis\Orm\SessionFactory;
-use Hbatis\Schema\Column as SchemaColumn;
-use Hbatis\Schema\MetaData;
-use Hbatis\Types\BooleanType;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\NumericType;
-use Hbatis\Types\StringType;
+use Pbatis\Engine;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\Model;
+use Pbatis\Orm\SessionFactory;
+use Pbatis\Schema\Column as SchemaColumn;
+use Pbatis\Schema\MetaData;
+use Pbatis\Types\BooleanType;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\NumericType;
+use Pbatis\Types\StringType;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 
-use function Hbatis\insert;
-use function Hbatis\select;
+use function Pbatis\insert;
+use function Pbatis\select;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -90,7 +90,7 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
             return;
         }
         $metadata = new MetaData();
-        $users = new \Hbatis\Schema\Table(
+        $users = new \Pbatis\Schema\Table(
             'it_users',
             $metadata,
             SchemaColumn::make('id', new IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
@@ -114,12 +114,12 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
         $this->assertSame(99.50, (float) $rows[0]['balance']);
 
         $engine->execute(
-            (new \Hbatis\Sql\Update($users))->where($users->name->eq('张三'))->values(['name' => '李四'])
+            (new \Pbatis\Sql\Update($users))->where($users->name->eq('张三'))->values(['name' => '李四'])
         );
         $rows = $engine->execute(select($users)->where($users->name->eq('李四')))->all();
         $this->assertCount(1, $rows);
 
-        $deleted = $engine->execute((new \Hbatis\Sql\Delete($users))->where($users->name->eq('李四')))->rowCount();
+        $deleted = $engine->execute((new \Pbatis\Sql\Delete($users))->where($users->name->eq('李四')))->rowCount();
         $this->assertSame(1, $deleted);
         $this->assertCount(0, $engine->execute(select($users))->all());
         $engine->dispose();
@@ -133,12 +133,12 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
             return;
         }
         // 独立注册表：避免进程内其它测试实体干扰
-        $registry = new \Hbatis\Orm\MetadataRegistry();
+        $registry = new \Pbatis\Orm\MetadataRegistry();
         $registry->register(ItUser::class);
         $factory = SessionFactory::builder()->engine($engine)->registry($registry)->build();
 
         $metadata = new MetaData();
-        $metadata->addTable(new \Hbatis\Schema\Table(
+        $metadata->addTable(new \Pbatis\Schema\Table(
             'it_orm_users',
             $metadata,
             SchemaColumn::make('id', new IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
@@ -173,12 +173,12 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
         if ($engine === null) {
             return;
         }
-        $registry = new \Hbatis\Orm\MetadataRegistry();
+        $registry = new \Pbatis\Orm\MetadataRegistry();
         $registry->register(ItBulkUser::class);
         $factory = SessionFactory::builder()->engine($engine)->registry($registry)->build();
 
         $metadata = new MetaData();
-        $metadata->addTable(new \Hbatis\Schema\Table(
+        $metadata->addTable(new \Pbatis\Schema\Table(
             'it_bulk_users',
             $metadata,
             SchemaColumn::make('id', new IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
@@ -246,7 +246,7 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
             return;
         }
         $metadata = new MetaData();
-        $users = new \Hbatis\Schema\Table(
+        $users = new \Pbatis\Schema\Table(
             'it_case_users',
             $metadata,
             SchemaColumn::make('id', new IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
@@ -261,7 +261,7 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
             ['name' => '乙', 'age' => 40],
         ]));
 
-        $update = (new \Hbatis\Sql\Update($users))
+        $update = (new \Pbatis\Sql\Update($users))
             ->setCase('name', [
                 [$users->age->gt(30), '中年'],
             ], '青年')
@@ -274,7 +274,7 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
         $this->assertSame('中年', $rows[1]['name']);
 
         // CASE WHEN 写回整型列：PostgreSQL 需显式 CAST（未定型参数会被推断为 text）
-        $update2 = (new \Hbatis\Sql\Update($users))
+        $update2 = (new \Pbatis\Sql\Update($users))
             ->setCase('age', [
                 [$users->name->eq('中年'), 99],
             ], 1)
@@ -299,12 +299,12 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
         if ($engine === null) {
             return;
         }
-        $registry = new \Hbatis\Orm\MetadataRegistry();
+        $registry = new \Pbatis\Orm\MetadataRegistry();
         $registry->register(ItBulkEntity::class);
         $factory = SessionFactory::builder()->engine($engine)->registry($registry)->build();
 
         $metadata = new MetaData();
-        $metadata->addTable(new \Hbatis\Schema\Table(
+        $metadata->addTable(new \Pbatis\Schema\Table(
             'it_bulk_entities',
             $metadata,
             SchemaColumn::make('id', new IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
@@ -378,7 +378,7 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
         }
 
         $metadata = new MetaData();
-        $metadata->addTable(new \Hbatis\Schema\Table(
+        $metadata->addTable(new \Pbatis\Schema\Table(
             'it_proc_items',
             $metadata,
             SchemaColumn::make('id', new IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
@@ -432,7 +432,7 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
             $this->assertGreaterThan(0, $result->rowCount());
         }
         $rows = $engine->execute(
-            (new \Hbatis\Sql\Select())->selectFrom(new \Hbatis\Schema\Table('it_proc_items'))
+            (new \Pbatis\Sql\Select())->selectFrom(new \Pbatis\Schema\Table('it_proc_items'))
         )->all();
         $this->assertCount(1, $rows);
         $this->assertSame('来自存储过程', $rows[0]['name']);
@@ -465,7 +465,7 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
             return;
         }
         $metadata = new MetaData();
-        $metadata->addTable(new \Hbatis\Schema\Table(
+        $metadata->addTable(new \Pbatis\Schema\Table(
             'it_ddl_items',
             $metadata,
             SchemaColumn::make('id', new IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
@@ -497,7 +497,7 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
         }
 
         $metadata = new MetaData();
-        $metadata->addTable(new \Hbatis\Schema\Table(
+        $metadata->addTable(new \Pbatis\Schema\Table(
             'it_mig_users',
             $metadata,
             SchemaColumn::make('id', new IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
@@ -507,18 +507,18 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
         $metadata->createAll($engine);
 
         // 清掉可能残留的版本表，保证从零开始
-        $engine->execute(new \Hbatis\Sql\Literal(
-            'DROP TABLE IF EXISTS ' . $engine->getDialect()->quoteIdentifier('hbatis_schema_version')
+        $engine->execute(new \Pbatis\Sql\Literal(
+            'DROP TABLE IF EXISTS ' . $engine->getDialect()->quoteIdentifier('pbatis_schema_version')
         ));
 
-        $runner = new \Hbatis\Schema\Migration\MigrationRunner($engine, [
-            \Hbatis\Schema\Migration\Migration::make('001', '加昵选列', [
-                new \Hbatis\Schema\Migration\AddColumn(
+        $runner = new \Pbatis\Schema\Migration\MigrationRunner($engine, [
+            \Pbatis\Schema\Migration\Migration::make('001', '加昵选列', [
+                new \Pbatis\Schema\Migration\AddColumn(
                     'it_mig_users',
                     SchemaColumn::make('nickname', new StringType(50))
                 ),
             ], [
-                new \Hbatis\Schema\Migration\DropColumn('it_mig_users', 'nickname'),
+                new \Pbatis\Schema\Migration\DropColumn('it_mig_users', 'nickname'),
             ]),
         ]);
 
@@ -534,8 +534,8 @@ class MultiDialectIT extends \PHPUnit\Framework\TestCase
         $this->assertNotContains('nickname', $reflected->getColumnNames());
 
         // 清理版本表
-        $engine->execute(new \Hbatis\Sql\Literal(
-            'DROP TABLE IF EXISTS ' . $engine->getDialect()->quoteIdentifier('hbatis_schema_version')
+        $engine->execute(new \Pbatis\Sql\Literal(
+            'DROP TABLE IF EXISTS ' . $engine->getDialect()->quoteIdentifier('pbatis_schema_version')
         ));
         $metadata->dropAll($engine);
         $engine->dispose();

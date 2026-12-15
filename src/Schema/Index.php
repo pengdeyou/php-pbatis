@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema;
+namespace Pbatis\Schema;
 
 /** 索引。 */
 class Index

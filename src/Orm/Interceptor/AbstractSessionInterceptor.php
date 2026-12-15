@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm\Interceptor;
+namespace Pbatis\Orm\Interceptor;
 
-use Hbatis\Orm\Session;
-use Hbatis\Result;
-use Hbatis\Sql\SqlElement;
+use Pbatis\Orm\Session;
+use Pbatis\Result;
+use Pbatis\Sql\SqlElement;
 
 /** 空实现的拦截器基类，只覆写关心的钩子。 */
 abstract class AbstractSessionInterceptor implements SessionInterceptor

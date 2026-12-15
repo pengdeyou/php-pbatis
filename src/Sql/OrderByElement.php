@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
 /** 排序项。 */
 class OrderByElement

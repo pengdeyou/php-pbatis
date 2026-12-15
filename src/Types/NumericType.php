@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Types;
+namespace Pbatis\Types;
 
-use Hbatis\Dialect\Dialect;
+use Pbatis\Dialect\Dialect;
 
 /** 定点小数（DECIMAL / NUMERIC）——金额请用此类型，避免二进制浮点误差。 */
 class NumericType extends AbstractType

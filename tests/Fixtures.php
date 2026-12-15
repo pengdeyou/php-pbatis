@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Engine;
-use Hbatis\Schema\Column;
-use Hbatis\Schema\MetaData;
-use Hbatis\Schema\Table;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\NumericType;
-use Hbatis\Types\StringType;
+use Pbatis\Engine;
+use Pbatis\Schema\Column;
+use Pbatis\Schema\MetaData;
+use Pbatis\Schema\Table;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\NumericType;
+use Pbatis\Types\StringType;
 use PHPUnit\Framework\TestCase;
 
 /** 测试夹具：统一的表结构与引擎。 */
@@ -35,7 +35,7 @@ abstract class Fixtures extends TestCase
             Column::make('email', new StringType(120)),
             Column::make('age', new IntegerType()),
             Column::make('balance', new NumericType(10, 2)),
-            Column::make('active', new \Hbatis\Types\BooleanType(), ['default' => true]),
+            Column::make('active', new \Pbatis\Types\BooleanType(), ['default' => true]),
         );
 
         $this->addresses = new Table(
@@ -76,7 +76,7 @@ abstract class Fixtures extends TestCase
         }
         $this->engine->begin(function ($connection) use ($rows): void {
             $connection->execute(
-                (new \Hbatis\Sql\Insert($this->users))->values($rows)
+                (new \Pbatis\Sql\Insert($this->users))->values($rows)
             );
         });
     }

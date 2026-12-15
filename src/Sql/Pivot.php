@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
 /**
  * 数据透视（PIVOT）定义。
@@ -29,10 +29,10 @@ class Pivot implements SqlElement
         public readonly ?SqlElement $pivotColumn = null,
     ) {
         if ($categories === []) {
-            throw new \Hbatis\Orm\Exception\HbatisException('PIVOT 至少需要一个分类值');
+            throw new \Pbatis\Orm\Exception\PbatisException('PIVOT 至少需要一个分类值');
         }
         if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $aggregate)) {
-            throw new \Hbatis\Orm\Exception\HbatisException('非法的聚合函数名：' . $aggregate);
+            throw new \Pbatis\Orm\Exception\PbatisException('非法的聚合函数名：' . $aggregate);
         }
     }
 }

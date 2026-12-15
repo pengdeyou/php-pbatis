@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Dialect;
+namespace Pbatis\Dialect;
 
-use Hbatis\Schema\Column;
-use Hbatis\Types\Type;
+use Pbatis\Schema\Column;
+use Pbatis\Types\Type;
 
 /** Oracle 方言。 */
 class OracleDialect extends Dialect

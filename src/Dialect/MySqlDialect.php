@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Dialect;
+namespace Pbatis\Dialect;
 
-use Hbatis\Types\Type;
+use Pbatis\Types\Type;
 
 /** MySQL / MariaDB 方言。 */
 class MySqlDialect extends Dialect

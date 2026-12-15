@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
-use Hbatis\Schema\Table;
+use Pbatis\Schema\Table;
 
 /** JOIN 子句。 */
 class JoinClause implements SqlElement

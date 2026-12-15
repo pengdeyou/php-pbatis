@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm\Exception;
+namespace Pbatis\Orm\Exception;
 
 use RuntimeException;
 
 /**
- * hbatis 统一异常。
+ * pbatis 统一异常。
  *
  * <p>对应 PyBatis 的各类 SQLAlchemy 异常，按「参数 / 映射 / 数据库 / 事务」四类划分。</p>
  */
-class HbatisException extends RuntimeException
+class PbatisException extends RuntimeException
 {
     /** 参数错误。 */
     public static function argumentError(string $message): self

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
-use Hbatis\Orm\Exception\HbatisException;
+use Pbatis\Orm\Exception\PbatisException;
 
 /**
  * 实体基类。
@@ -61,11 +61,11 @@ abstract class Model implements \JsonSerializable
         $metadata = static::metadata();
         $relationship = $metadata->getRelationship($name);
         if ($relationship === null) {
-            throw HbatisException::mappingError(
+            throw PbatisException::mappingError(
                 '实体 ' . static::class . ' 没有属性或关系：' . $name);
         }
         if ($this->__session === null) {
-            throw HbatisException::invalidTransactionState(
+            throw PbatisException::invalidTransactionState(
                 '会话已关闭，无法加载关系：' . $name);
         }
         $value = $this->__session->loadRelationship($this, $relationship);

@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Hbatis;
+namespace Pbatis;
 
-use Hbatis\Sql\CaseExpression;
-use Hbatis\Sql\ClauseList;
-use Hbatis\Sql\ColumnRef;
-use Hbatis\Sql\Delete;
-use Hbatis\Sql\FunctionCall;
-use Hbatis\Sql\Insert;
-use Hbatis\Sql\Literal;
-use Hbatis\Sql\Select;
-use Hbatis\Sql\SqlElement;
-use Hbatis\Sql\UnaryExpression;
-use Hbatis\Sql\Update;
+use Pbatis\Sql\CaseExpression;
+use Pbatis\Sql\ClauseList;
+use Pbatis\Sql\ColumnRef;
+use Pbatis\Sql\Delete;
+use Pbatis\Sql\FunctionCall;
+use Pbatis\Sql\Insert;
+use Pbatis\Sql\Literal;
+use Pbatis\Sql\Select;
+use Pbatis\Sql\SqlElement;
+use Pbatis\Sql\UnaryExpression;
+use Pbatis\Sql\Update;
 
 /**
  * 便捷函数（对应 PyBatis 的 {@code from pbatis import ...}）。
  *
  * <pre>{@code
- * use function Hbatis\create_engine;
- * use function Hbatis\select;
- * use function Hbatis\insert;
+ * use function Pbatis\create_engine;
+ * use function Pbatis\select;
+ * use function Pbatis\insert;
  * }</pre>
  */
 
@@ -36,8 +36,8 @@ function create_engine(string $url, array $options = []): Engine
  * 注册引擎事件监听器。
  *
  * <pre>{@code
- * use function Hbatis\listen;
- * use Hbatis\Event\Event;
+ * use function Pbatis\listen;
+ * use Pbatis\Event\Event;
  *
  * listen($engine, Event::AFTER_CURSOR_EXECUTE, function ($conn, $stmt, $result) {
  *     error_log($stmt->sql);
@@ -134,7 +134,7 @@ function union(Select ...$selects): Select
 {
     $first = array_shift($selects);
     if ($first === null) {
-        throw new Orm\Exception\HbatisException('UNION 至少需要一条 SELECT');
+        throw new Orm\Exception\PbatisException('UNION 至少需要一条 SELECT');
     }
     foreach ($selects as $select) {
         $first->union($select);
@@ -147,7 +147,7 @@ function unionAll(Select ...$selects): Select
 {
     $first = array_shift($selects);
     if ($first === null) {
-        throw new Orm\Exception\HbatisException('UNION ALL 至少需要一条 SELECT');
+        throw new Orm\Exception\PbatisException('UNION ALL 至少需要一条 SELECT');
     }
     foreach ($selects as $select) {
         $first->unionAll($select);

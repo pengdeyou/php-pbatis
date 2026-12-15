@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Schema\Column;
-use Hbatis\Schema\MetaData;
-use Hbatis\Schema\Migration\AddColumn;
-use Hbatis\Schema\Migration\DropColumn;
-use Hbatis\Schema\Migration\Migration;
-use Hbatis\Schema\Migration\MigrationRunner;
-use Hbatis\Schema\Migration\RawSql;
-use Hbatis\Schema\Table;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\StringType;
+use Pbatis\Engine;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Schema\Column;
+use Pbatis\Schema\MetaData;
+use Pbatis\Schema\Migration\AddColumn;
+use Pbatis\Schema\Migration\DropColumn;
+use Pbatis\Schema\Migration\Migration;
+use Pbatis\Schema\Migration\MigrationRunner;
+use Pbatis\Schema\Migration\RawSql;
+use Pbatis\Schema\Table;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\StringType;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -103,7 +103,7 @@ class MigrationTest extends TestCase
             ]),
         ]);
 
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('破坏性迁移');
         $runner->apply();
     }
@@ -160,7 +160,7 @@ class MigrationTest extends TestCase
         ]);
         $runner->apply();
 
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('没有定义回滚操作');
         $runner->rollback();
     }
@@ -169,7 +169,7 @@ class MigrationTest extends TestCase
     {
         $runner = new MigrationRunner($this->engine);
         $runner->ensureVersionTable();
-        $this->assertContains('version', $this->columnNames('hbatis_schema_version'));
+        $this->assertContains('version', $this->columnNames('pbatis_schema_version'));
     }
 
     public function testMigrationsAreAppliedInVersionOrder(): void

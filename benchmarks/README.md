@@ -1,4 +1,4 @@
-# hbatis 性能基准
+# pbatis 性能基准
 
 零依赖基准脚本，覆盖 SQLite / MySQL / PostgreSQL 三种方言。
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Cache;
+namespace Pbatis\Cache;
 
 /**
  * 缓存值序列化器（SPI）。

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema;
+namespace Pbatis\Schema;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Exception\HbatisException;
+use Pbatis\Engine;
+use Pbatis\Orm\Exception\PbatisException;
 
 /**
  * 表与列的集合：建表、删表、反射。
@@ -63,7 +63,7 @@ class MetaData
                 return;
             }
             if (isset($visiting[$table->getName()])) {
-                throw new HbatisException('外键存在循环引用：' . $table->getName());
+                throw new PbatisException('外键存在循环引用：' . $table->getName());
             }
             $visiting[$table->getName()] = true;
             foreach ($table->getForeignKeys() as $foreignKey) {
@@ -105,12 +105,12 @@ class MetaData
             if (!$force && $this->tableExists($engine, $table->getName())) {
                 continue;
             }
-            $engine->execute(new \Hbatis\Sql\Literal($builder->createTable($table)));
+            $engine->execute(new \Pbatis\Sql\Literal($builder->createTable($table)));
             foreach ($table->getIndexes() as $index) {
                 if (!$force && $this->indexExists($engine, $index->name)) {
                     continue;
                 }
-                $engine->execute(new \Hbatis\Sql\Literal($builder->createIndex($table, $index)));
+                $engine->execute(new \Pbatis\Sql\Literal($builder->createIndex($table, $index)));
             }
         }
     }
@@ -164,7 +164,7 @@ class MetaData
     {
         $builder = new DdlBuilder($engine->getDialect());
         foreach (array_reverse($this->sortedTables()) as $table) {
-            $engine->execute(new \Hbatis\Sql\Literal($builder->dropTable($table)));
+            $engine->execute(new \Pbatis\Sql\Literal($builder->dropTable($table)));
         }
     }
 
@@ -178,11 +178,11 @@ class MetaData
                 ? $this->reflect_sqlite($pdo, $tableName)
                 : $this->reflect_standard($pdo, $tableName);
             if ($columns === []) {
-                throw HbatisException::noSuchTable($tableName);
+                throw PbatisException::noSuchTable($tableName);
             }
             return new Table($tableName, $this, ...$columns);
         } catch (\PDOException $e) {
-            throw HbatisException::databaseError('反射表结构失败：' . $tableName, $e);
+            throw PbatisException::databaseError('反射表结构失败：' . $tableName, $e);
         } finally {
             $connection->close();
         }
@@ -223,18 +223,18 @@ class MetaData
         return $columns;
     }
 
-    private function resolve_type(string $dataType): \Hbatis\Types\Type
+    private function resolve_type(string $dataType): \Pbatis\Types\Type
     {
         $type = strtolower($dataType);
         return match (true) {
-            str_contains($type, 'int') => new \Hbatis\Types\IntegerType(),
-            str_contains($type, 'bool') => new \Hbatis\Types\BooleanType(),
-            str_contains($type, 'numeric'), str_contains($type, 'decimal') => new \Hbatis\Types\NumericType(),
-            str_contains($type, 'float'), str_contains($type, 'double') => new \Hbatis\Types\FloatType(),
-            str_contains($type, 'json') => new \Hbatis\Types\JsonType(),
-            str_contains($type, 'blob'), str_contains($type, 'bytea') => new \Hbatis\Types\LargeBinaryType(),
-            str_contains($type, 'text') => new \Hbatis\Types\TextType(),
-            default => new \Hbatis\Types\StringType(255),
+            str_contains($type, 'int') => new \Pbatis\Types\IntegerType(),
+            str_contains($type, 'bool') => new \Pbatis\Types\BooleanType(),
+            str_contains($type, 'numeric'), str_contains($type, 'decimal') => new \Pbatis\Types\NumericType(),
+            str_contains($type, 'float'), str_contains($type, 'double') => new \Pbatis\Types\FloatType(),
+            str_contains($type, 'json') => new \Pbatis\Types\JsonType(),
+            str_contains($type, 'blob'), str_contains($type, 'bytea') => new \Pbatis\Types\LargeBinaryType(),
+            str_contains($type, 'text') => new \Pbatis\Types\TextType(),
+            default => new \Pbatis\Types\StringType(255),
         };
     }
 }

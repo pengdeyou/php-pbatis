@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm\Interceptor;
+namespace Pbatis\Orm\Interceptor;
 
-use Hbatis\Orm\Session;
-use Hbatis\Result;
-use Hbatis\Sql\SqlElement;
+use Pbatis\Orm\Session;
+use Pbatis\Result;
+use Pbatis\Sql\SqlElement;
 
 /**
  * 会话拦截器：钩住实体的读写生命周期。

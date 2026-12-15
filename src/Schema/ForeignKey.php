@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema;
+namespace Pbatis\Schema;
 
 /** 外键约束。 */
 class ForeignKey
@@ -21,7 +21,7 @@ class ForeignKey
     {
         $parts = explode('.', $target);
         if (count($parts) !== 2) {
-            throw new \Hbatis\Orm\Exception\HbatisException(
+            throw new \Pbatis\Orm\Exception\PbatisException(
                 "外键引用格式应为 表.列，收到：" . $target);
         }
         return new self($parts[0], $parts[1], $name, $onDelete);

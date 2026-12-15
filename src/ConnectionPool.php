@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Hbatis;
+namespace Pbatis;
 
-use Hbatis\Event\Event;
-use Hbatis\Event\EventDispatcher;
-use Hbatis\Orm\Exception\HbatisException;
+use Pbatis\Event\Event;
+use Pbatis\Event\EventDispatcher;
+use Pbatis\Orm\Exception\PbatisException;
 
 /**
  * 数据库连接池。
@@ -68,7 +68,7 @@ final class ConnectionPool
     public function borrow(): \PDO
     {
         if ($this->closed) {
-            throw HbatisException::invalidTransactionState('连接池已关闭');
+            throw PbatisException::invalidTransactionState('连接池已关闭');
         }
         if ($this->sharedSingle) {
             if ($this->shared === null) {
@@ -119,7 +119,7 @@ final class ConnectionPool
 
             if (microtime(true) >= $deadline) {
                 $this->timeouts++;
-                throw HbatisException::poolTimeout($this->maxSize, $this->borrowTimeout);
+                throw PbatisException::poolTimeout($this->maxSize, $this->borrowTimeout);
             }
             usleep(1000);
         }

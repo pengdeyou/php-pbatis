@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Types;
+namespace Pbatis\Types;
 
 /** 小整数（SMALLINT）。 */
 class SmallIntegerType extends AbstractType

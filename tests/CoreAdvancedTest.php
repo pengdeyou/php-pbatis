@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Engine;
-use Hbatis\Schema\Column;
-use Hbatis\Schema\MetaData;
-use Hbatis\Schema\Table;
-use Hbatis\Sql\Select;
-use Hbatis\Sql\Update;
-use Hbatis\Sql\Window;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\NumericType;
-use Hbatis\Types\StringType;
+use Pbatis\Engine;
+use Pbatis\Schema\Column;
+use Pbatis\Schema\MetaData;
+use Pbatis\Schema\Table;
+use Pbatis\Sql\Select;
+use Pbatis\Sql\Update;
+use Pbatis\Sql\Window;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\NumericType;
+use Pbatis\Types\StringType;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -70,17 +70,17 @@ class CoreAdvancedTest extends TestCase
     private function seed(): void
     {
         $this->engine->begin(function ($connection): void {
-            $connection->execute((new \Hbatis\Sql\Insert($this->sales))->values([
+            $connection->execute((new \Pbatis\Sql\Insert($this->sales))->values([
                 ['dept' => 'A', 'year' => 2024, 'amount' => '100.00'],
                 ['dept' => 'A', 'year' => 2025, 'amount' => '200.00'],
                 ['dept' => 'B', 'year' => 2024, 'amount' => '50.00'],
                 ['dept' => 'B', 'year' => 2025, 'amount' => '300.00'],
             ]));
-            $connection->execute((new \Hbatis\Sql\Insert($this->wide))->values([
+            $connection->execute((new \Pbatis\Sql\Insert($this->wide))->values([
                 ['label' => 'x', 'q1' => '1.50', 'q2' => '2.50'],
                 ['label' => 'y', 'q1' => '3.50', 'q2' => '4.50'],
             ]));
-            $connection->execute((new \Hbatis\Sql\Insert($this->employees))->values([
+            $connection->execute((new \Pbatis\Sql\Insert($this->employees))->values([
                 ['name' => '老板', 'parent_id' => null],
                 ['name' => '经理', 'parent_id' => 1],
                 ['name' => '组长', 'parent_id' => 2],
@@ -209,7 +209,7 @@ class CoreAdvancedTest extends TestCase
                 $this->employees->id,
                 $this->employees->name,
                 $this->employees->parent_id,
-                (new \Hbatis\Sql\Literal('0'))->label('depth')
+                (new \Pbatis\Sql\Literal('0'))->label('depth')
             )
             ->selectFrom($this->employees)
             ->where($this->employees->parent_id->isNull());

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm\Attribute;
+namespace Pbatis\Orm\Attribute;
 
 use Attribute;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm\Tenant;
+namespace Pbatis\Orm\Tenant;
 
 /**
  * 当前租户上下文（线程/请求级静态）。

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\DiscriminatorColumn;
-use Hbatis\Orm\Attribute\DiscriminatorValue;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\Inheritance;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\MetadataRegistry;
-use Hbatis\Orm\Model;
-use Hbatis\Orm\SessionFactory;
+use Pbatis\Engine;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\DiscriminatorColumn;
+use Pbatis\Orm\Attribute\DiscriminatorValue;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\Inheritance;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\MetadataRegistry;
+use Pbatis\Orm\Model;
+use Pbatis\Orm\SessionFactory;
 use PHPUnit\Framework\TestCase;
 
 /** JOINED 继承根实体：员工。 */
@@ -118,7 +118,7 @@ class InheritanceTest extends TestCase
 
     public function testCreateAllBuildsJoinedTables(): void
     {
-        $schema = new \Hbatis\Schema\MetaData();
+        $schema = new \Pbatis\Schema\MetaData();
         $root = $schema->reflect($this->engine, 'inh_employees');
         $manager = $schema->reflect($this->engine, 'inh_managers');
         $engineer = $schema->reflect($this->engine, 'inh_engineers');
@@ -141,12 +141,12 @@ class InheritanceTest extends TestCase
         $session->close();
 
         // 裸 SQL 校验两表都有行，鉴别器正确
-        $rootRows = $this->engine->execute((new \Hbatis\Sql\Select())
-            ->selectFrom(new \Hbatis\Schema\Table('inh_employees')))->all();
+        $rootRows = $this->engine->execute((new \Pbatis\Sql\Select())
+            ->selectFrom(new \Pbatis\Schema\Table('inh_employees')))->all();
         $this->assertCount(1, $rootRows);
         $this->assertSame('manager', $rootRows[0]['dtype']);
-        $childRows = $this->engine->execute((new \Hbatis\Sql\Select())
-            ->selectFrom(new \Hbatis\Schema\Table('inh_managers')))->all();
+        $childRows = $this->engine->execute((new \Pbatis\Sql\Select())
+            ->selectFrom(new \Pbatis\Schema\Table('inh_managers')))->all();
         $this->assertCount(1, $childRows);
         $this->assertEquals(5000, $childRows[0]['bonus']);
 
@@ -218,10 +218,10 @@ class InheritanceTest extends TestCase
         $session->commit();
         $session->close();
 
-        $rootRows = $this->engine->execute((new \Hbatis\Sql\Select())
-            ->selectFrom(new \Hbatis\Schema\Table('inh_employees')))->all();
-        $childRows = $this->engine->execute((new \Hbatis\Sql\Select())
-            ->selectFrom(new \Hbatis\Schema\Table('inh_managers')))->all();
+        $rootRows = $this->engine->execute((new \Pbatis\Sql\Select())
+            ->selectFrom(new \Pbatis\Schema\Table('inh_employees')))->all();
+        $childRows = $this->engine->execute((new \Pbatis\Sql\Select())
+            ->selectFrom(new \Pbatis\Schema\Table('inh_managers')))->all();
         $this->assertCount(0, $rootRows);
         $this->assertCount(0, $childRows);
     }
@@ -286,8 +286,8 @@ class InheritanceTest extends TestCase
         $session->commit();
         $session->close();
 
-        $rows = $this->engine->execute((new \Hbatis\Sql\Select())
-            ->selectFrom(new \Hbatis\Schema\Table('inh_payments')))->all();
+        $rows = $this->engine->execute((new \Pbatis\Sql\Select())
+            ->selectFrom(new \Pbatis\Schema\Table('inh_payments')))->all();
         $this->assertCount(1, $rows);
         $this->assertSame('credit', $rows[0]['ptype']);
         $this->assertSame('6222-0001', $rows[0]['card_no']);

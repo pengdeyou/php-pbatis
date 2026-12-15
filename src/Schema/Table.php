@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema;
+namespace Pbatis\Schema;
 
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Sql\ColumnRef;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Sql\ColumnRef;
 
 /**
  * 表定义。
@@ -85,7 +85,7 @@ class Table implements \ArrayAccess
         }
         // 只有登记了列定义的表才校验列名（临时构造的表没有列元数据，无从校验）
         if ($this->columns !== [] && $this->findColumn($name) === null) {
-            throw new HbatisException(sprintf(
+            throw new PbatisException(sprintf(
                 '表 %s 没有列 "%s"（取表名请用 getName()，取别名请用 getAlias()）',
                 $this->tableName,
                 $name
@@ -126,13 +126,13 @@ class Table implements \ArrayAccess
     /** 列是只读的。 */
     public function offsetSet(mixed $offset, mixed $value): void
     {
-        throw new HbatisException('表的列是只读的，不能通过数组语法赋值：' . $offset);
+        throw new PbatisException('表的列是只读的，不能通过数组语法赋值：' . $offset);
     }
 
     /** 列是只读的。 */
     public function offsetUnset(mixed $offset): void
     {
-        throw new HbatisException('表的列是只读的，不能通过数组语法删除：' . $offset);
+        throw new PbatisException('表的列是只读的，不能通过数组语法删除：' . $offset);
     }
 
     /** 追加列。 */

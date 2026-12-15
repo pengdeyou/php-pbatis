@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema;
+namespace Pbatis\Schema;
 
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\Type;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\Type;
 
 /** 列定义。 */
 class Column

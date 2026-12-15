@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Dialect\MySqlDialect;
-use Hbatis\Dialect\MssqlDialect;
-use Hbatis\Dialect\OracleDialect;
-use Hbatis\Dialect\PostgreSqlDialect;
-use Hbatis\Dialect\SqliteDialect;
-use Hbatis\Engine;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Sql\Compiler\SqlCompiler;
-use Hbatis\Sql\ProcedureCall;
-use Hbatis\Sql\ProcedureParam;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\TextType;
+use Pbatis\Dialect\MySqlDialect;
+use Pbatis\Dialect\MssqlDialect;
+use Pbatis\Dialect\OracleDialect;
+use Pbatis\Dialect\PostgreSqlDialect;
+use Pbatis\Dialect\SqliteDialect;
+use Pbatis\Engine;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Sql\Compiler\SqlCompiler;
+use Pbatis\Sql\ProcedureCall;
+use Pbatis\Sql\ProcedureParam;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\TextType;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,7 +33,7 @@ class ProcedureTest extends TestCase
         $this->engine = null;
     }
 
-    private function compile(ProcedureCall $call, object $dialect): \Hbatis\Sql\CompiledStatement
+    private function compile(ProcedureCall $call, object $dialect): \Pbatis\Sql\CompiledStatement
     {
         return (new SqlCompiler($dialect))->compile($call);
     }
@@ -119,7 +119,7 @@ class ProcedureTest extends TestCase
 
     public function testUnknownModeIsRejected(): void
     {
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('未知的存储过程调用形态');
         $this->compile(new ProcedureCall('sp', [], 'unknown'), new MySqlDialect());
     }
@@ -128,10 +128,10 @@ class ProcedureTest extends TestCase
     {
         $this->engine = new Engine('sqlite:///:memory:');
         $connection = $this->engine->connect();
-        $connection->pdo()->sqliteCreateFunction('hbatis_double', static fn ($x) => (float) $x * 2, 1);
+        $connection->pdo()->sqliteCreateFunction('pbatis_double', static fn ($x) => (float) $x * 2, 1);
         $connection->close();
 
-        $value = $this->engine->callFunction('hbatis_double', [21]);
+        $value = $this->engine->callFunction('pbatis_double', [21]);
         $this->assertEquals(42, (float) $value);
     }
 
@@ -140,13 +140,13 @@ class ProcedureTest extends TestCase
         $this->engine = new Engine('sqlite:///:memory:');
         $connection = $this->engine->connect();
         $connection->pdo()->sqliteCreateFunction(
-            'hbatis_concat',
+            'pbatis_concat',
             static fn ($a, $b) => $a . '|' . $b,
             2
         );
         $connection->close();
 
-        $value = $this->engine->callFunction('hbatis_concat', [
+        $value = $this->engine->callFunction('pbatis_concat', [
             new ProcedureParam('甲', new TextType()),
             new ProcedureParam('乙', new TextType()),
         ]);
@@ -163,13 +163,13 @@ class ProcedureTest extends TestCase
     {
         $this->engine = new Engine('sqlite:///:memory:');
         $connection = $this->engine->connect();
-        $connection->pdo()->sqliteCreateFunction('hbatis_triple', static fn ($x) => (float) $x * 3, 1);
+        $connection->pdo()->sqliteCreateFunction('pbatis_triple', static fn ($x) => (float) $x * 3, 1);
         $connection->close();
 
         // 用 SessionFactory 打开会话
-        $factory = \Hbatis\Orm\SessionFactory::builder()->engine($this->engine)->build();
+        $factory = \Pbatis\Orm\SessionFactory::builder()->engine($this->engine)->build();
         $ormSession = $factory->openSession();
-        $value = $ormSession->callFunction('hbatis_triple', [14]);
+        $value = $ormSession->callFunction('pbatis_triple', [14]);
         $this->assertEquals(42, (float) $value);
         $ormSession->close();
     }
@@ -177,18 +177,18 @@ class ProcedureTest extends TestCase
     {
         $this->engine = new Engine('sqlite:///:memory:');
         $connection = $this->engine->connect();
-        $connection->pdo()->sqliteCreateFunction('hbatis_double', static fn ($x) => (float) $x * 2, 1);
+        $connection->pdo()->sqliteCreateFunction('pbatis_double', static fn ($x) => (float) $x * 2, 1);
         $connection->close();
 
         $sqls = [];
         $this->engine->on(
-            \Hbatis\Event\Event::BEFORE_CURSOR_EXECUTE,
+            \Pbatis\Event\Event::BEFORE_CURSOR_EXECUTE,
             function ($conn, $statement) use (&$sqls): void {
                 $sqls[] = $statement->sql;
             }
         );
-        $this->engine->callFunction('hbatis_double', [1]);
+        $this->engine->callFunction('pbatis_double', [1]);
         $this->assertCount(1, $sqls);
-        $this->assertStringContainsString('hbatis_double', $sqls[0]);
+        $this->assertStringContainsString('pbatis_double', $sqls[0]);
     }
 }

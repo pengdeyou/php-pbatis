@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Schema\Column;
-use Hbatis\Schema\Index;
-use Hbatis\Schema\MetaData;
-use Hbatis\Schema\Table;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\StringType;
+use Pbatis\Engine;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Schema\Column;
+use Pbatis\Schema\Index;
+use Pbatis\Schema\MetaData;
+use Pbatis\Schema\Table;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\StringType;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -88,7 +88,7 @@ class DdlTest extends TestCase
         $schema = $this->schema();
         $schema->createAll($this->engine);
 
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $schema->createAll($this->engine, true);
     }
 

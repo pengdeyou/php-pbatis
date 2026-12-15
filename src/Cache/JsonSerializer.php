@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Cache;
+namespace Pbatis\Cache;
 
 /**
  * JSON 序列化器（默认实现）。
@@ -14,7 +14,7 @@ namespace Hbatis\Cache;
 final class JsonSerializer implements CacheSerializer
 {
     /** 类型标记前缀（带下划线的键不会被当成普通列名）。 */
-    private const TYPE_MARKER = '__hbatis_type';
+    private const TYPE_MARKER = '__pbatis_type';
 
     public function serialize(mixed $value): string
     {

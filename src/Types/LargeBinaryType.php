@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Types;
+namespace Pbatis\Types;
 
-use Hbatis\Dialect\Dialect;
+use Pbatis\Dialect\Dialect;
 
 /** 二进制大对象（BLOB）。 */
 class LargeBinaryType extends AbstractType

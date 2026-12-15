@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * hbatis 性能基准脚本（无第三方依赖）。
+ * pbatis 性能基准脚本（无第三方依赖）。
  *
  * 用法：
  *   php benchmarks/bench.php                       # SQLite 内存库
@@ -18,16 +18,16 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use Hbatis\Engine;
-use Hbatis\Schema\Column;
-use Hbatis\Schema\MetaData;
-use Hbatis\Schema\Table;
-use Hbatis\Sql\Insert;
-use Hbatis\Sql\Select;
-use Hbatis\Sql\Window;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\NumericType;
-use Hbatis\Types\StringType;
+use Pbatis\Engine;
+use Pbatis\Schema\Column;
+use Pbatis\Schema\MetaData;
+use Pbatis\Schema\Table;
+use Pbatis\Sql\Insert;
+use Pbatis\Sql\Select;
+use Pbatis\Sql\Window;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\NumericType;
+use Pbatis\Types\StringType;
 
 const URLS = [
     'sqlite' => 'sqlite:///:memory:',
@@ -37,18 +37,18 @@ const URLS = [
 
 
 /** 基准用实体。 */
-#[\Hbatis\Orm\Attribute\Entity]
-#[\Hbatis\Orm\Attribute\Table('bench_orm_rows')]
-class BenchRow extends \Hbatis\Orm\Model
+#[\Pbatis\Orm\Attribute\Entity]
+#[\Pbatis\Orm\Attribute\Table('bench_orm_rows')]
+class BenchRow extends \Pbatis\Orm\Model
 {
-    #[\Hbatis\Orm\Attribute\Id]
-    #[\Hbatis\Orm\Attribute\Column('id', autoincrement: true)]
+    #[\Pbatis\Orm\Attribute\Id]
+    #[\Pbatis\Orm\Attribute\Column('id', autoincrement: true)]
     public ?int $id = null;
 
-    #[\Hbatis\Orm\Attribute\Column('name', length: 50)]
+    #[\Pbatis\Orm\Attribute\Column('name', length: 50)]
     public ?string $name = null;
 
-    #[\Hbatis\Orm\Attribute\Column('qty')]
+    #[\Pbatis\Orm\Attribute\Column('qty')]
     public ?int $qty = null;
 }
 
@@ -161,9 +161,9 @@ function run_bench(string $label, string $url, int $rows): void
     );
     $meta->drop_all($engine);
     $meta->create_all($engine);
-    $registry = new \Hbatis\Orm\MetadataRegistry();
+    $registry = new \Pbatis\Orm\MetadataRegistry();
     $registry->register(BenchRow::class);
-    $factory = \Hbatis\Orm\SessionFactory::builder()->engine($engine)->registry($registry)->build();
+    $factory = \Pbatis\Orm\SessionFactory::builder()->engine($engine)->registry($registry)->build();
 
     $n = 1000;
     $results[] = bench("ORM 逐条插入 × $n", $n, function () use ($factory, $n): void {

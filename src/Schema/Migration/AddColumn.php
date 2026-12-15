@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema\Migration;
+namespace Pbatis\Schema\Migration;
 
-use Hbatis\Dialect\Dialect;
-use Hbatis\Schema\Column;
+use Pbatis\Dialect\Dialect;
+use Pbatis\Schema\Column;
 
 /** 新增列（非破坏性）。 */
 final class AddColumn extends Change

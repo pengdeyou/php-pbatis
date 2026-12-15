@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Types;
+namespace Pbatis\Types;
 
-use Hbatis\Dialect\Dialect;
+use Pbatis\Dialect\Dialect;
 
 /**
  * 类型接口：负责「PHP 值 ↔ 数据库」的转换与 DDL 渲染。

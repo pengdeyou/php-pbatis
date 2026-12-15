@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
 /** 一元表达式：{@code NOT x}（前缀）或 {@code x IS NULL}（后缀）。 */
 class UnaryExpression implements SqlElement

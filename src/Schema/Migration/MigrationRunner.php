@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema\Migration;
+namespace Pbatis\Schema\Migration;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Schema\Column;
-use Hbatis\Schema\MetaData;
-use Hbatis\Schema\Table;
-use Hbatis\Sql\Insert;
-use Hbatis\Sql\Literal;
-use Hbatis\Sql\Select;
-use Hbatis\Types\StringType;
+use Pbatis\Engine;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Schema\Column;
+use Pbatis\Schema\MetaData;
+use Pbatis\Schema\Table;
+use Pbatis\Sql\Insert;
+use Pbatis\Sql\Literal;
+use Pbatis\Sql\Select;
+use Pbatis\Types\StringType;
 
 /**
  * 迁移执行器：版本化、结构可审查、破坏性变更受保护。
@@ -24,7 +24,7 @@ use Hbatis\Types\StringType;
  *   <li>{@see apply()} —— 在事务里执行并登记版本</li>
  * </ol>
  *
- * <p>已应用的版本记录在版本表（默认 {@code hbatis_schema_version}）里，
+ * <p>已应用的版本记录在版本表（默认 {@code pbatis_schema_version}）里，
  * 因此可以反复执行而不会重复应用。</p>
  *
  * <pre>{@code
@@ -45,7 +45,7 @@ final class MigrationRunner
     public function __construct(
         private Engine $engine,
         array $migrations = [],
-        private string $versionTable = 'hbatis_schema_version',
+        private string $versionTable = 'pbatis_schema_version',
         private bool $allowDestructive = false,
     ) {
         foreach ($migrations as $migration) {
@@ -153,7 +153,7 @@ final class MigrationRunner
         ));
         if ($destructive !== [] && !$this->allowDestructive) {
             $versions = array_map(static fn (Migration $m): string => $m->version, $destructive);
-            throw HbatisException::argumentError(
+            throw PbatisException::argumentError(
                 '存在破坏性迁移，已拒绝执行（版本：' . implode(', ', $versions)
                 . '）。确认无误后调用 allowDestructive(true) 放行。');
         }
@@ -199,11 +199,11 @@ final class MigrationRunner
             foreach ($targets as $version) {
                 $migration = $this->find($version);
                 if ($migration === null) {
-                    throw HbatisException::argumentError(
+                    throw PbatisException::argumentError(
                         '找不到版本 ' . $version . ' 对应的迁移定义，无法回滚');
                 }
                 if (!$migration->isReversible()) {
-                    throw HbatisException::argumentError(
+                    throw PbatisException::argumentError(
                         '迁移 ' . $version . ' 没有定义回滚操作');
                 }
                 foreach ($migration->downChanges as $change) {
@@ -213,7 +213,7 @@ final class MigrationRunner
                 }
                 $table = new Table($this->versionTable);
                 $connection->execute(
-                    (new \Hbatis\Sql\Delete($table))->where($table->version->eq($version))
+                    (new \Pbatis\Sql\Delete($table))->where($table->version->eq($version))
                 );
             }
         } finally {
@@ -237,7 +237,7 @@ final class MigrationRunner
     }
 
     /** 登记已应用的版本。 */
-    private function record_version(\Hbatis\Connection $connection, Migration $migration): void
+    private function record_version(\Pbatis\Connection $connection, Migration $migration): void
     {
         $table = new Table($this->versionTable);
         $connection->execute(

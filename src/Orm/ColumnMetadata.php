@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
-use Hbatis\Types\Type;
+use Pbatis\Types\Type;
 
 /** 列元数据。 */
 class ColumnMetadata

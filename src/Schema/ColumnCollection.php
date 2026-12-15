@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema;
+namespace Pbatis\Schema;
 
-use Hbatis\Sql\ColumnRef;
+use Pbatis\Sql\ColumnRef;
 
 /**
  * 列访问器：{@code $table->c->id} 返回列引用。

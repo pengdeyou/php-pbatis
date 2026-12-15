@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Types;
+namespace Pbatis\Types;
 
 /** 大整数（BIGINT）。 */
 class BigIntegerType extends AbstractType

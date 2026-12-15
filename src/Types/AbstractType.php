@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Types;
+namespace Pbatis\Types;
 
-use Hbatis\Dialect\Dialect;
+use Pbatis\Dialect\Dialect;
 
 /**
  * 类型基类：提供默认实现，子类按需覆盖。

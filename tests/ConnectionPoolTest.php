@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Connection;
-use Hbatis\ConnectionPool;
-use Hbatis\Engine;
-use Hbatis\Orm\Exception\HbatisException;
+use Pbatis\Connection;
+use Pbatis\ConnectionPool;
+use Pbatis\Engine;
+use Pbatis\Orm\Exception\PbatisException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,7 +31,7 @@ class ConnectionPoolTest extends TestCase
     /** 文件型 SQLite 引擎（真池模式，可持有多个不同 PDO）。 */
     private function fileEngine(array $options = []): Engine
     {
-        $file = tempnam(sys_get_temp_dir(), 'hbatis_pool_') . '.sqlite';
+        $file = tempnam(sys_get_temp_dir(), 'pbatis_pool_') . '.sqlite';
         $this->tempFiles[] = $file;
         return new Engine('sqlite:///' . $file, $options);
     }
@@ -78,7 +78,7 @@ class ConnectionPoolTest extends TestCase
         try {
             $engine->connect();
             $this->fail('池耗尽时应抛出超时异常');
-        } catch (HbatisException $e) {
+        } catch (PbatisException $e) {
             $this->assertStringContainsString('连接池已耗尽', $e->getMessage());
         }
         $this->assertSame(1, $engine->poolStats()['timeouts']);
@@ -144,7 +144,7 @@ class ConnectionPoolTest extends TestCase
         $engine->dispose();
         $this->assertTrue($engine->poolStats()['closed']);
 
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('连接池已关闭');
         $engine->connect();
     }

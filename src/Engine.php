@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Hbatis;
+namespace Pbatis;
 
-use Hbatis\Cache\ArrayCache;
-use Hbatis\Cache\CacheInterface;
-use Hbatis\Dialect\Dialect;
-use Hbatis\Dialect\MssqlDialect;
-use Hbatis\Dialect\MySqlDialect;
-use Hbatis\Dialect\OracleDialect;
-use Hbatis\Dialect\PostgreSqlDialect;
-use Hbatis\Dialect\SqliteDialect;
-use Hbatis\Event\Event;
-use Hbatis\Event\EventDispatcher;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Sql\CompiledStatement;
-use Hbatis\Sql\Compiler\SqlCompiler;
-use Hbatis\Sql\Delete;
-use Hbatis\Sql\Insert;
-use Hbatis\Sql\ProcedureCall;
-use Hbatis\Sql\Select;
-use Hbatis\Sql\SqlElement;
-use Hbatis\Sql\Update;
+use Pbatis\Cache\ArrayCache;
+use Pbatis\Cache\CacheInterface;
+use Pbatis\Dialect\Dialect;
+use Pbatis\Dialect\MssqlDialect;
+use Pbatis\Dialect\MySqlDialect;
+use Pbatis\Dialect\OracleDialect;
+use Pbatis\Dialect\PostgreSqlDialect;
+use Pbatis\Dialect\SqliteDialect;
+use Pbatis\Event\Event;
+use Pbatis\Event\EventDispatcher;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Sql\CompiledStatement;
+use Pbatis\Sql\Compiler\SqlCompiler;
+use Pbatis\Sql\Delete;
+use Pbatis\Sql\Insert;
+use Pbatis\Sql\ProcedureCall;
+use Pbatis\Sql\Select;
+use Pbatis\Sql\SqlElement;
+use Pbatis\Sql\Update;
 
 /**
  * 引擎：连接池 + 方言 + 编译器。
@@ -108,7 +108,7 @@ class Engine
                 defaultTtl: max(0, (int) ($config['ttl'] ?? 0)),
             );
         }
-        throw HbatisException::argumentError('cache 选项必须是 true、数组或 CacheInterface 实例');
+        throw PbatisException::argumentError('cache 选项必须是 true、数组或 CacheInterface 实例');
     }
 
     /**
@@ -401,7 +401,7 @@ class Engine
      * }</pre>
      *
      * @param string $name 过程名
-     * @param array<int, mixed|\Hbatis\Sql\ProcedureParam> $params IN 参数
+     * @param array<int, mixed|\Pbatis\Sql\ProcedureParam> $params IN 参数
      */
     public function callProcedure(string $name, array $params = []): Result
     {
@@ -473,7 +473,7 @@ class Engine
         try {
             $pdo = new \PDO($parsed['dsn'], $parsed['username'], $parsed['password'], $options);
         } catch (\PDOException $e) {
-            throw HbatisException::databaseError('连接数据库失败：' . $url, $e);
+            throw PbatisException::databaseError('连接数据库失败：' . $url, $e);
         }
         return $pdo;
     }
@@ -494,11 +494,11 @@ class Engine
         $pools = [];
         foreach ($urls as $replicaUrl) {
             if (!is_string($replicaUrl) || $replicaUrl === '') {
-                throw HbatisException::argumentError('replica 选项必须是数据库 URL 字符串或 URL 数组');
+                throw PbatisException::argumentError('replica 选项必须是数据库 URL 字符串或 URL 数组');
             }
             $replicaDialect = $this->resolve_dialect($replicaUrl, $dialect);
             if (get_class($replicaDialect) !== get_class($this->dialect)) {
-                throw HbatisException::argumentError(
+                throw PbatisException::argumentError(
                     '主从库方言必须一致，主库为 ' . get_class($this->dialect)
                     . '，从库为 ' . get_class($replicaDialect));
             }
@@ -535,7 +535,7 @@ class Engine
 
         $parts = parse_url($url);
         if ($parts === false || !isset($parts['scheme'])) {
-            throw HbatisException::argumentError('无法解析数据库 URL：' . $url);
+            throw PbatisException::argumentError('无法解析数据库 URL：' . $url);
         }
         $host = $parts['host'] ?? '127.0.0.1';
         $port = $parts['port'] ?? null;
@@ -567,7 +567,7 @@ class Engine
                 'port' => $port,
                 'dbname' => $database,
             ]),
-            default => throw HbatisException::noSuchDialect($driver),
+            default => throw PbatisException::noSuchDialect($driver),
         };
         return ['dsn' => $dsn, 'username' => $username, 'password' => $password];
     }
@@ -576,7 +576,7 @@ class Engine
     private function extract_scheme(string $url): string
     {
         if (!preg_match('#^([a-zA-Z0-9+]+)://#', $url, $matches)) {
-            throw HbatisException::argumentError('无法解析数据库 URL：' . $url);
+            throw PbatisException::argumentError('无法解析数据库 URL：' . $url);
         }
         return strtolower($matches[1]);
     }
@@ -608,7 +608,7 @@ class Engine
             'postgres', 'postgresql', 'pgsql' => 'postgresql',
             'oracle' => 'oracle',
             'mssql', 'sqlsrv' => 'mssql',
-            default => throw HbatisException::noSuchDialect($driver),
+            default => throw PbatisException::noSuchDialect($driver),
         });
     }
 
@@ -620,7 +620,7 @@ class Engine
             'postgresql', 'postgres', 'pgsql' => new PostgreSqlDialect(),
             'oracle' => new OracleDialect(),
             'mssql', 'sqlsrv' => new MssqlDialect(),
-            default => throw HbatisException::noSuchDialect($name),
+            default => throw PbatisException::noSuchDialect($name),
         };
     }
 }

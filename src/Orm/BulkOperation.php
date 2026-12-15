@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
-use Hbatis\Connection;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Orm\Tenant\TenantContext;
-use Hbatis\Schema\Table;
-use Hbatis\Sql\Insert;
-use Hbatis\Sql\Update;
+use Pbatis\Connection;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Orm\Tenant\TenantContext;
+use Pbatis\Schema\Table;
+use Pbatis\Sql\Insert;
+use Pbatis\Sql\Update;
 
 /**
  * 批量持久化：把多条记录合并成少量 SQL 执行。
@@ -73,7 +73,7 @@ final class BulkOperation
         $groups = [];
         foreach ($rows as $index => $row) {
             if (!is_array($row)) {
-                throw HbatisException::argumentError(
+                throw PbatisException::argumentError(
                     '批量插入的每一项必须是关联数组，第 ' . $index . ' 项不是');
             }
             $values = $this->resolve_insert_values($metadata, $row);
@@ -116,7 +116,7 @@ final class BulkOperation
         $table = $this->session->tableOf($metadata);
         $primaryKey = $metadata->getSinglePrimaryKey();
         if ($primaryKey === null || !$primaryKey->autoincrement) {
-            throw HbatisException::mappingError(
+            throw PbatisException::mappingError(
                 '只有单列自增主键的实体才能批量回填主键：' . $entityClass);
         }
 
@@ -124,7 +124,7 @@ final class BulkOperation
         $groups = [];
         foreach ($rows as $index => $row) {
             if (!is_array($row)) {
-                throw HbatisException::argumentError(
+                throw PbatisException::argumentError(
                     '批量插入的每一项必须是关联数组，第 ' . $index . ' 项不是');
             }
             $values = $this->resolve_insert_values($metadata, $row);
@@ -182,14 +182,14 @@ final class BulkOperation
         $table = $this->session->tableOf($metadata);
         $primaryKeys = $metadata->getPrimaryKeyColumns();
         if ($primaryKeys === []) {
-            throw HbatisException::mappingError('实体没有主键，无法批量更新：' . $entityClass);
+            throw PbatisException::mappingError('实体没有主键，无法批量更新：' . $entityClass);
         }
 
         // 按「被更新的列集合」分组
         $groups = [];
         foreach ($rows as $index => $row) {
             if (!is_array($row)) {
-                throw HbatisException::argumentError(
+                throw PbatisException::argumentError(
                     '批量更新的每一项必须是关联数组，第 ' . $index . ' 项不是');
             }
             [$keys, $setValues] = $this->resolve_update_values($metadata, $row, $primaryKeys);
@@ -234,7 +234,7 @@ final class BulkOperation
         $updates = [];
         foreach ($entities as $index => $entity) {
             if (!is_object($entity)) {
-                throw HbatisException::argumentError(
+                throw PbatisException::argumentError(
                     '批量保存的每一项必须是实体对象，第 ' . $index . ' 项不是');
             }
             $metadata = $this->session->getRegistry()->metadataFor($entity::class);
@@ -424,7 +424,7 @@ final class BulkOperation
     {
         $primaryKeys = $metadata->getPrimaryKeyColumns();
         if ($primaryKeys === []) {
-            throw HbatisException::mappingError('实体没有主键，无法批量更新：' . $metadata->entityClass);
+            throw PbatisException::mappingError('实体没有主键，无法批量更新：' . $metadata->entityClass);
         }
 
         $rows = [];
@@ -467,12 +467,12 @@ final class BulkOperation
     {
         $primaryKeys = $metadata->getPrimaryKeyColumns();
         if ($primaryKeys === []) {
-            throw HbatisException::mappingError('实体没有主键，无法批量删除：' . $metadata->entityClass);
+            throw PbatisException::mappingError('实体没有主键，无法批量删除：' . $metadata->entityClass);
         }
         foreach ($entities as $entity) {
             foreach ($primaryKeys as $primaryKey) {
                 if ($this->session->propertyValue($entity, $primaryKey->property) === null) {
-                    throw HbatisException::mappingError(
+                    throw PbatisException::mappingError(
                         '实体没有主键值，拒绝执行删除：' . $metadata->entityClass);
                 }
             }
@@ -528,7 +528,7 @@ final class BulkOperation
                 continue;
             }
 
-            $delete = new \Hbatis\Sql\Delete($table);
+            $delete = new \Pbatis\Sql\Delete($table);
             $delete->where($table->column($primaryKey->column)->in($ids));
             $tenant = $this->session->tenantCondition($metadata, $table);
             if ($tenant !== null) {
@@ -568,7 +568,7 @@ final class BulkOperation
         foreach ($row as $property => $value) {
             $column = $metadata->findColumn((string) $property);
             if ($column === null) {
-                throw HbatisException::mappingError(
+                throw PbatisException::mappingError(
                     '实体 ' . $metadata->entityClass . ' 没有列 ' . $property);
             }
             // 自增主键未显式给值时不写入，交给数据库生成
@@ -625,7 +625,7 @@ final class BulkOperation
         foreach ($row as $property => $value) {
             $column = $metadata->findColumn((string) $property);
             if ($column === null) {
-                throw HbatisException::mappingError(
+                throw PbatisException::mappingError(
                     '实体 ' . $metadata->entityClass . ' 没有列 ' . $property);
             }
             if (isset($primaryKeyNames[$column->column])) {
@@ -642,12 +642,12 @@ final class BulkOperation
 
         foreach ($primaryKeyNames as $columnName => $primaryKey) {
             if (!array_key_exists($columnName, $keys) || $keys[$columnName] === null) {
-                throw HbatisException::mappingError(
+                throw PbatisException::mappingError(
                     '批量更新的行缺少主键值：' . $metadata->entityClass . '.' . $primaryKey->property);
             }
         }
         if ($setValues === []) {
-            throw HbatisException::argumentError('批量更新的行没有可更新的列');
+            throw PbatisException::argumentError('批量更新的行没有可更新的列');
         }
         return [$keys, $setValues];
     }
@@ -657,16 +657,16 @@ final class BulkOperation
      *
      * @param array<int, array<string, mixed>> $chunk 同一列集合的一组行
      * @param ColumnMetadata|null $primaryKey 需要回填主键时传入
-     * @return \Hbatis\Result 执行结果（带回填主键时结果行内含主键列）
+     * @return \Pbatis\Result 执行结果（带回填主键时结果行内含主键列）
      */
     private function execute_insert(
         Table $table,
         array $chunk,
         ?ColumnMetadata $primaryKey = null,
         ?Connection $connection = null
-    ): \Hbatis\Result {
+    ): \Pbatis\Result {
         if ($chunk === []) {
-            return new \Hbatis\Result();
+            return new \Pbatis\Result();
         }
         $insert = new Insert($table);
         foreach ($chunk as $row) {
@@ -690,7 +690,7 @@ final class BulkOperation
      * @return array<int, mixed> 主键列表
      */
     private function read_generated_ids(
-        \Hbatis\Result $result,
+        \Pbatis\Result $result,
         string $column,
         int $count
     ): array {
@@ -780,7 +780,7 @@ final class BulkOperation
      * 附加租户条件并执行。
      */
     private function apply_tenant(
-        \Hbatis\Connection $connection,
+        \Pbatis\Connection $connection,
         EntityMetadata $metadata,
         Table $table,
         Update $update

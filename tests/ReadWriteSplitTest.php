@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Orm\MetadataRegistry;
-use Hbatis\Orm\Model;
-use Hbatis\Orm\SessionFactory;
+use Pbatis\Engine;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Orm\MetadataRegistry;
+use Pbatis\Orm\Model;
+use Pbatis\Orm\SessionFactory;
 use PHPUnit\Framework\TestCase;
 
 /** 读写分离测试实体。 */
@@ -42,7 +42,7 @@ class ReadWriteSplitTest extends TestCase
 
     protected function setUp(): void
     {
-        $dir = sys_get_temp_dir() . '/hbatis_rw_' . getmypid() . '_' . uniqid();
+        $dir = sys_get_temp_dir() . '/pbatis_rw_' . getmypid() . '_' . uniqid();
         mkdir($dir, 0777, true);
         $this->masterPath = $dir . '/master.db';
         $this->replicaPath = $dir . '/replica.db';
@@ -113,7 +113,7 @@ class ReadWriteSplitTest extends TestCase
         $connection = $engine->connect();
         try {
             return $connection->execute(
-                (new \Hbatis\Sql\Select())->selectFrom(new \Hbatis\Schema\Table('rw_items'))
+                (new \Pbatis\Sql\Select())->selectFrom(new \Pbatis\Schema\Table('rw_items'))
             )->all();
         } finally {
             $connection->close();
@@ -190,7 +190,7 @@ class ReadWriteSplitTest extends TestCase
         // 从库是空的
         $replicaEngine = $this->plainEngine($this->replicaUrl());
         $this->assertCount(0, $replicaEngine->execute(
-            (new \Hbatis\Sql\Select())->selectFrom(new \Hbatis\Schema\Table('rw_items'))
+            (new \Pbatis\Sql\Select())->selectFrom(new \Pbatis\Schema\Table('rw_items'))
         )->all());
 
         // 事务内必须读主库（事务只存在于主库）
@@ -230,7 +230,7 @@ class ReadWriteSplitTest extends TestCase
 
     public function testReadFallsBackToMasterWhenReplicaUnavailable(): void
     {
-        $badReplica = 'sqlite://' . sys_get_temp_dir() . '/hbatis_missing_' . getmypid() . '_' . uniqid() . '/nope.db';
+        $badReplica = 'sqlite://' . sys_get_temp_dir() . '/pbatis_missing_' . getmypid() . '_' . uniqid() . '/nope.db';
         $this->engine = new Engine($this->masterUrl(), ['replica' => $badReplica]);
         $factory = SessionFactory::builder()
             ->engine($this->engine)
@@ -252,7 +252,7 @@ class ReadWriteSplitTest extends TestCase
 
     public function testDialectMismatchIsRejected(): void
     {
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('主从库方言必须一致');
         new Engine('mysql://user:pass@127.0.0.1:3306/db', ['replica' => 'sqlite:///tmp/other.db']);
     }
@@ -264,10 +264,10 @@ class ReadWriteSplitTest extends TestCase
         $this->assertNotNull($replica);
         $this->assertTrue($replica->isReplica());
 
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('只读');
         $replica->execute(
-            (new \Hbatis\Sql\Insert(new \Hbatis\Schema\Table('rw_items')))->values(['name' => 'x'])
+            (new \Pbatis\Sql\Insert(new \Pbatis\Schema\Table('rw_items')))->values(['name' => 'x'])
         );
     }
 
@@ -289,7 +289,7 @@ class ReadWriteSplitTest extends TestCase
         // 从库有同一行但是旧值（模拟主从延迟）
         $replicaEngine = $this->plainEngine($this->replicaUrl());   // 建表
         $replicaEngine->execute(
-            (new \Hbatis\Sql\Insert(new \Hbatis\Schema\Table('rw_items')))
+            (new \Pbatis\Sql\Insert(new \Pbatis\Schema\Table('rw_items')))
                 ->values(['id' => $item->id, 'name' => '从库旧值'])
         );
         $replicaEngine->dispose();
@@ -302,9 +302,9 @@ class ReadWriteSplitTest extends TestCase
         // 主库改名 → refresh 必须读主库才能拿到新值
         $masterConnection = $engine->connect();
         $masterConnection->execute(
-            (new \Hbatis\Sql\Update(new \Hbatis\Schema\Table('rw_items')))
+            (new \Pbatis\Sql\Update(new \Pbatis\Schema\Table('rw_items')))
                 ->set('name', '主库改名')
-                ->where((new \Hbatis\Schema\Table('rw_items'))->c->id->eq($item->id))  // 临时表未登记列定义，用不校验的 ->c-> 访问
+                ->where((new \Pbatis\Schema\Table('rw_items'))->c->id->eq($item->id))  // 临时表未登记列定义，用不校验的 ->c-> 访问
         );
         $masterConnection->close();
 
@@ -317,17 +317,17 @@ class ReadWriteSplitTest extends TestCase
     {
         $this->ensureReplicaTables();
         $engine = $this->engineWithReplica();
-        $table = new \Hbatis\Schema\Table('rw_items');
+        $table = new \Pbatis\Schema\Table('rw_items');
 
         // 写走主库
-        $engine->execute((new \Hbatis\Sql\Insert($table))->values(['name' => '主库写入']));
+        $engine->execute((new \Pbatis\Sql\Insert($table))->values(['name' => '主库写入']));
 
         $masterRows = $this->masterRows($engine);
         $this->assertCount(1, $masterRows);
         $this->assertSame('主库写入', $masterRows[0]['name']);
 
         // 读走从库（从库为空）
-        $replicaRows = $engine->execute((new \Hbatis\Sql\Select())->selectFrom($table))->all();
+        $replicaRows = $engine->execute((new \Pbatis\Sql\Select())->selectFrom($table))->all();
         $this->assertCount(0, $replicaRows);
     }
 

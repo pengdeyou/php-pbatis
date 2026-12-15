@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Types;
+namespace Pbatis\Types;
 
-use Hbatis\Dialect\Dialect;
+use Pbatis\Dialect\Dialect;
 
 /** 整数（INT）。 */
 class IntegerType extends AbstractType

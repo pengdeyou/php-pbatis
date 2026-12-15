@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
-use Hbatis\Schema\Table;
-use Hbatis\Types\Type;
+use Pbatis\Schema\Table;
+use Pbatis\Types\Type;
 
 /**
  * 列引用。

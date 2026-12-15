@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\CreatedAt;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\SoftDelete;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\Attribute\TenantId;
-use Hbatis\Orm\Attribute\UpdatedAt;
-use Hbatis\Orm\Attribute\Version;
-use Hbatis\Orm\Exception\OptimisticLockException;
-use Hbatis\Orm\Interceptor\AbstractSessionInterceptor;
-use Hbatis\Orm\Tenant\TenantContext;
-use Hbatis\Orm\MetadataRegistry;
-use Hbatis\Orm\Model;
-use Hbatis\Orm\SessionFactory;
-use Hbatis\Sql\Update;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\StringType;
+use Pbatis\Engine;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\CreatedAt;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\SoftDelete;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\Attribute\TenantId;
+use Pbatis\Orm\Attribute\UpdatedAt;
+use Pbatis\Orm\Attribute\Version;
+use Pbatis\Orm\Exception\OptimisticLockException;
+use Pbatis\Orm\Interceptor\AbstractSessionInterceptor;
+use Pbatis\Orm\Tenant\TenantContext;
+use Pbatis\Orm\MetadataRegistry;
+use Pbatis\Orm\Model;
+use Pbatis\Orm\SessionFactory;
+use Pbatis\Sql\Update;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\StringType;
 use PHPUnit\Framework\TestCase;
 
 /** 复合主键实体。 */
@@ -145,7 +145,7 @@ class AdvInterceptor extends AbstractSessionInterceptor
     /** @var string[] */
     public array $events = [];
 
-    public function before_insert(\Hbatis\Orm\Session $session, object $entity): void
+    public function before_insert(\Pbatis\Orm\Session $session, object $entity): void
     {
         $this->events[] = 'before_insert';
         if ($entity instanceof AdvDoc && $entity->title === null) {
@@ -153,17 +153,17 @@ class AdvInterceptor extends AbstractSessionInterceptor
         }
     }
 
-    public function after_insert(\Hbatis\Orm\Session $session, object $entity): void
+    public function after_insert(\Pbatis\Orm\Session $session, object $entity): void
     {
         $this->events[] = 'after_insert';
     }
 
-    public function before_update(\Hbatis\Orm\Session $session, object $entity): void
+    public function before_update(\Pbatis\Orm\Session $session, object $entity): void
     {
         $this->events[] = 'before_update';
     }
 
-    public function after_query(\Hbatis\Orm\Session $session, string $entityClass, \Hbatis\Result $result): void
+    public function after_query(\Pbatis\Orm\Session $session, string $entityClass, \Pbatis\Result $result): void
     {
         $this->events[] = 'after_query:' . $entityClass;
     }
@@ -283,7 +283,7 @@ class OrmAdvancedTest extends TestCase
 
         $session2 = $this->factory->openSession();
         $deletedRow = $session2->execute(
-            (new \Hbatis\Sql\Select())->selectFrom(new \Hbatis\Schema\Table('adv_soft_items'))
+            (new \Pbatis\Sql\Select())->selectFrom(new \Pbatis\Schema\Table('adv_soft_items'))
         )->all();
         $this->assertCount(2, $deletedRow); // 物理行仍在
         $found = $session2->findByKey(AdvSoftItem::class, ['id' => $items[0]->id]);
@@ -308,14 +308,14 @@ class OrmAdvancedTest extends TestCase
         $session->commit();
 
         $affected = $session->query(AdvSoftItem::class)
-            ->where((new \Hbatis\Schema\Table('adv_soft_items'))->c->name->eq('甲'))  // 临时表未登记列定义，用不校验的 ->c-> 访问
+            ->where((new \Pbatis\Schema\Table('adv_soft_items'))->c->name->eq('甲'))  // 临时表未登记列定义，用不校验的 ->c-> 访问
             ->delete();
         $this->assertSame(1, $affected);
         $this->assertCount(1, $session->query(AdvSoftItem::class)->all());
 
-        $countSelect = (new \Hbatis\Sql\Select())
-            ->select(new \Hbatis\Sql\FunctionCall('COUNT', [new \Hbatis\Sql\ColumnRef(null, '*')]))
-            ->selectFrom(new \Hbatis\Schema\Table('adv_soft_items'));
+        $countSelect = (new \Pbatis\Sql\Select())
+            ->select(new \Pbatis\Sql\FunctionCall('COUNT', [new \Pbatis\Sql\ColumnRef(null, '*')]))
+            ->selectFrom(new \Pbatis\Schema\Table('adv_soft_items'));
         $total = $session->execute($countSelect)->scalar();
         $this->assertEquals(2, $total);
         $session->close();
@@ -334,7 +334,7 @@ class OrmAdvancedTest extends TestCase
         $session->close();
 
         // 用裸 SQL 把 updated_at 回拨，确保更新时确实刷新
-        $auditTable = new \Hbatis\Schema\Table('adv_audits');
+        $auditTable = new \Pbatis\Schema\Table('adv_audits');
         $this->engine->execute((new Update($auditTable))
             ->set('updated_at', '2000-01-01 00:00:00')
             ->where($auditTable->id->eq($audit->id)));
@@ -371,7 +371,7 @@ class OrmAdvancedTest extends TestCase
 
         // 真有变更时还应正常自增
         // 回拨时间，确保真变更时确实刷新审计列（秒级时间戳同一秒内不可区分）
-        $table = new \Hbatis\Schema\Table('adv_versions');
+        $table = new \Pbatis\Schema\Table('adv_versions');
         $this->engine->execute((new Update($table))
             ->set('updated_at', '2000-01-01 00:00:00')
             ->where($table->id->eq($doc->id)));
@@ -431,7 +431,7 @@ class OrmAdvancedTest extends TestCase
         try {
             $session->query(AdvTenantDoc::class)->all();
             $this->fail('租户实体在无上下文时应拒绝查询');
-        } catch (\Hbatis\Orm\Exception\HbatisException) {
+        } catch (\Pbatis\Orm\Exception\PbatisException) {
             $this->assertTrue(true);
         }
 
@@ -442,9 +442,9 @@ class OrmAdvancedTest extends TestCase
         $this->assertSame(1, $rows[0]->tenantId);
         $this->assertSame(1, $session->query(AdvTenantDoc::class)->count());
 
-        $all = $session->execute((new \Hbatis\Sql\Select())
-            ->select(new \Hbatis\Sql\FunctionCall('COUNT', [new \Hbatis\Sql\ColumnRef(null, '*')]))
-            ->selectFrom(new \Hbatis\Schema\Table('adv_tenant_docs')))->scalar();
+        $all = $session->execute((new \Pbatis\Sql\Select())
+            ->select(new \Pbatis\Sql\FunctionCall('COUNT', [new \Pbatis\Sql\ColumnRef(null, '*')]))
+            ->selectFrom(new \Pbatis\Schema\Table('adv_tenant_docs')))->scalar();
         $this->assertEquals(2, $all, '两个租户的行都应物理存在');
 
         TenantContext::set(2);

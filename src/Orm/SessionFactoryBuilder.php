@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
-use Hbatis\Engine;
+use Pbatis\Engine;
 
 /**
  * 会话工厂构造器。
@@ -23,7 +23,7 @@ final class SessionFactoryBuilder
 
     private mixed $shardResolver = null;
 
-    /** @var \Hbatis\Orm\Interceptor\SessionInterceptor[] */
+    /** @var \Pbatis\Orm\Interceptor\SessionInterceptor[] */
     private array $interceptors = [];
 
     public function engine(Engine $engine): self
@@ -75,7 +75,7 @@ final class SessionFactoryBuilder
     public function build(): SessionFactory
     {
         if ($this->engine === null) {
-            throw Exception\HbatisException::argumentError('必须提供 Engine');
+            throw Exception\PbatisException::argumentError('必须提供 Engine');
         }
         return new SessionFactory(
             $this->engine,

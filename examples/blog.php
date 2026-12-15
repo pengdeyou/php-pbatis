@@ -1,7 +1,7 @@
 <?php
 
 /**
- * hbatis 端到端示例：博客系统（作者 / 文章 / 标签）。
+ * pbatis 端到端示例：博客系统（作者 / 文章 / 标签）。
  *
  * 运行：php examples/blog.php
  */
@@ -10,22 +10,22 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\ManyToMany;
-use Hbatis\Orm\Attribute\ManyToOne;
-use Hbatis\Orm\Attribute\OneToMany;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\Model;
-use Hbatis\Orm\SessionFactory;
-use Hbatis\Schema\Column as SchemaColumn;
-use Hbatis\Schema\MetaData;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\StringType;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\ManyToMany;
+use Pbatis\Orm\Attribute\ManyToOne;
+use Pbatis\Orm\Attribute\OneToMany;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\Model;
+use Pbatis\Orm\SessionFactory;
+use Pbatis\Schema\Column as SchemaColumn;
+use Pbatis\Schema\MetaData;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\StringType;
 
-use function Hbatis\create_engine;
-use function Hbatis\select;
+use function Pbatis\create_engine;
+use function Pbatis\select;
 
 #[Entity]
 #[Table('authors')]
@@ -56,7 +56,7 @@ class Post extends Model
     #[Column('title', length: 200)]
     public string $title = '';
 
-    #[Column('body', type: \Hbatis\Types\TextType::class)]
+    #[Column('body', type: \Pbatis\Types\TextType::class)]
     public ?string $body = null;
 
     #[Column('author_id')]
@@ -91,7 +91,7 @@ $factory->createAll();
 
 // 多对多中间表用核心层建
 $metadata = new MetaData();
-$metadata->addTable(new Hbatis\Schema\Table(
+$metadata->addTable(new Pbatis\Schema\Table(
     'post_tag',
     $metadata,
     SchemaColumn::make('post_id', new IntegerType(), ['primary_key' => true]),
@@ -154,7 +154,7 @@ $session->close();
 // ---------- 4. 核心层 SQL ----------
 
 $connection = $engine->connect();
-$authors = new Hbatis\Schema\Table(
+$authors = new Pbatis\Schema\Table(
     'authors',
     null,
     SchemaColumn::make('id', new IntegerType()),

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
-use Hbatis\Schema\Table;
+use Pbatis\Schema\Table;
 
 /** FROM 子句：表或子查询。 */
 class FromClause implements SqlElement

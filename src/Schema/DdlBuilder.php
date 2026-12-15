@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema;
+namespace Pbatis\Schema;
 
-use Hbatis\Dialect\Dialect;
+use Pbatis\Dialect\Dialect;
 
 /** DDL 生成器：把表定义渲染成建表 / 删表语句。 */
 class DdlBuilder

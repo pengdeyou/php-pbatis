@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Dialect;
+namespace Pbatis\Dialect;
 
-use Hbatis\Schema\Column;
-use Hbatis\Types\Type;
+use Pbatis\Schema\Column;
+use Pbatis\Types\Type;
 
 /** Microsoft SQL Server 方言。 */
 class MssqlDialect extends Dialect

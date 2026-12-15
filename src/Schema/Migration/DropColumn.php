@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema\Migration;
+namespace Pbatis\Schema\Migration;
 
-use Hbatis\Dialect\Dialect;
+use Pbatis\Dialect\Dialect;
 
 /** 删除列（破坏性：数据不可恢复）。 */
 final class DropColumn extends Change

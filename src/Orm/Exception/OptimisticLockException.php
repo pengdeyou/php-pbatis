@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm\Exception;
+namespace Pbatis\Orm\Exception;
 
 /** 乐观锁冲突：数据已被其他事务修改。 */
-class OptimisticLockException extends HbatisException
+class OptimisticLockException extends PbatisException
 {
     public static function conflict(string $entityClass, mixed $id): self
     {

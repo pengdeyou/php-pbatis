@@ -2,38 +2,38 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql\Compiler;
+namespace Pbatis\Sql\Compiler;
 
-use Hbatis\Dialect\Dialect;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Sql\BinaryExpression;
-use Hbatis\Sql\BetweenExpression;
-use Hbatis\Sql\BindParameter;
-use Hbatis\Sql\CaseExpression;
-use Hbatis\Sql\ClauseList;
-use Hbatis\Sql\ColumnRef;
-use Hbatis\Sql\CompiledStatement;
-use Hbatis\Sql\Delete;
-use Hbatis\Sql\FromClause;
-use Hbatis\Sql\FunctionCall;
-use Hbatis\Sql\Insert;
-use Hbatis\Sql\JoinClause;
-use Hbatis\Sql\Literal;
-use Hbatis\Sql\OrderByElement;
-use Hbatis\Sql\ProcedureCall;
-use Hbatis\Sql\ProcedureParam;
-use Hbatis\Sql\Select;
-use Hbatis\Sql\SqlElement;
-use Hbatis\Sql\UnaryExpression;
-use Hbatis\Sql\Update;
-use Hbatis\Sql\ValueList;
-use Hbatis\Sql\Window;
-use Hbatis\Types\BooleanType;
-use Hbatis\Types\DateTimeType;
-use Hbatis\Types\DoubleType;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\TextType;
-use Hbatis\Types\Type;
+use Pbatis\Dialect\Dialect;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Sql\BinaryExpression;
+use Pbatis\Sql\BetweenExpression;
+use Pbatis\Sql\BindParameter;
+use Pbatis\Sql\CaseExpression;
+use Pbatis\Sql\ClauseList;
+use Pbatis\Sql\ColumnRef;
+use Pbatis\Sql\CompiledStatement;
+use Pbatis\Sql\Delete;
+use Pbatis\Sql\FromClause;
+use Pbatis\Sql\FunctionCall;
+use Pbatis\Sql\Insert;
+use Pbatis\Sql\JoinClause;
+use Pbatis\Sql\Literal;
+use Pbatis\Sql\OrderByElement;
+use Pbatis\Sql\ProcedureCall;
+use Pbatis\Sql\ProcedureParam;
+use Pbatis\Sql\Select;
+use Pbatis\Sql\SqlElement;
+use Pbatis\Sql\UnaryExpression;
+use Pbatis\Sql\Update;
+use Pbatis\Sql\ValueList;
+use Pbatis\Sql\Window;
+use Pbatis\Types\BooleanType;
+use Pbatis\Types\DateTimeType;
+use Pbatis\Types\DoubleType;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\TextType;
+use Pbatis\Types\Type;
 
 /**
  * SQL 编译器：把表达式树编译成方言相关的 SQL 文本 + 绑定参数。
@@ -71,7 +71,7 @@ class SqlCompiler
             $statement instanceof Update => $this->compile_update($statement),
             $statement instanceof Delete => $this->compile_delete($statement),
             $statement instanceof ProcedureCall => $this->compile_procedure_call($statement),
-            default => throw new HbatisException('不支持的语句类型：' . $statement::class),
+            default => throw new PbatisException('不支持的语句类型：' . $statement::class),
         };
     }
 
@@ -225,7 +225,7 @@ class SqlCompiler
             $pivotColumn = $select->groupBy[0] ?? null;
         }
         if ($pivotColumn === null) {
-            throw new HbatisException('PIVOT 需要指定透视列或至少一个 GROUP BY 列');
+            throw new PbatisException('PIVOT 需要指定透视列或至少一个 GROUP BY 列');
         }
         $columns = [];
         foreach ($pivot->categories as $category) {
@@ -270,7 +270,7 @@ class SqlCompiler
         if ($element instanceof ColumnRef) {
             return $element->getLabel() ?? $element->getName();
         }
-        throw new HbatisException('UNPIVOT 的待展开列必须是列引用');
+        throw new PbatisException('UNPIVOT 的待展开列必须是列引用');
     }
 
     /** 字符串字面量（按方言转义）。 */
@@ -363,7 +363,7 @@ class SqlCompiler
             ));
         }
         if (!$this->dialect->supportsUpsert()) {
-            throw new HbatisException('当前方言不支持 UPSERT：' . $this->dialect->getName());
+            throw new PbatisException('当前方言不支持 UPSERT：' . $this->dialect->getName());
         }
         if ($this->dialect->getName() === 'mysql') {
             $sets = [];
@@ -394,7 +394,7 @@ class SqlCompiler
     private function compile_update(Update $update): string
     {
         if ($update->sets === []) {
-            throw new HbatisException('UPDATE 至少需要一个 SET 子句');
+            throw new PbatisException('UPDATE 至少需要一个 SET 子句');
         }
         $this->require_dml_guard($update->where, 'UPDATE', $update->table->getName());
         $sql = 'UPDATE ' . $this->dialect->quoteIdentifier($update->table->getName()) . ' SET ';
@@ -436,7 +436,7 @@ class SqlCompiler
     private function require_dml_guard(?ClauseList $where, string $operation, string $table): void
     {
         if ($where === null || $where->isEmpty()) {
-            throw new HbatisException(
+            throw new PbatisException(
                 $operation . ' ' . $table . ' 缺少 WHERE 条件，已阻止全表操作');
         }
     }
@@ -459,7 +459,7 @@ class SqlCompiler
             $element instanceof FunctionCall => $this->compile_function($element),
             $element instanceof CaseExpression => $this->compile_case($element),
             $element instanceof Select => '(' . $this->compile_select_chain($element) . ')',
-            default => throw new HbatisException('不支持的表达式类型：' . $element::class),
+            default => throw new PbatisException('不支持的表达式类型：' . $element::class),
         };
     }
 
@@ -624,7 +624,7 @@ class SqlCompiler
     }
 
     /** 列类型（用于类型化绑定）。 */
-    private function column_type(string $column): ?\Hbatis\Types\Type
+    private function column_type(string $column): ?\Pbatis\Types\Type
     {
         return null;
     }
@@ -650,7 +650,7 @@ class SqlCompiler
             ProcedureCall::PROCEDURE => $this->dialect->renderProcedureCall($call->name, $placeholders),
             ProcedureCall::FUNCTION => $this->dialect->renderFunctionCall($call->name, $placeholders),
             ProcedureCall::TABLE_FUNCTION => $this->dialect->renderTableFunctionCall($call->name, $placeholders),
-            default => throw HbatisException::argumentError('未知的存储过程调用形态：' . $call->mode),
+            default => throw PbatisException::argumentError('未知的存储过程调用形态：' . $call->mode),
         };
     }
 

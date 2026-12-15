@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Cache;
+namespace Pbatis\Cache;
 
 /**
  * 二级缓存后端。

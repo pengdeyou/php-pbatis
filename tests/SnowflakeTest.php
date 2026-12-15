@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Ext\Snowflake;
+use Pbatis\Ext\Snowflake;
 use PHPUnit\Framework\TestCase;
 
 /** 雪花 ID 生成器测试。 */

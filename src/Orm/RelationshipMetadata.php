@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
 /** 关系元数据。 */
 class RelationshipMetadata

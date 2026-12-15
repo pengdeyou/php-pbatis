@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Cache;
+namespace Pbatis\Cache;
 
-use Hbatis\Orm\Exception\HbatisException;
+use Pbatis\Orm\Exception\PbatisException;
 
 /**
  * Redis 二级缓存实现。
@@ -13,7 +13,7 @@ use Hbatis\Orm\Exception\HbatisException;
  * 每请求独立进程的部署方式。</p>
  *
  * <pre>{@code
- * $cache = RedisCache::fromUrl('redis://127.0.0.1:6379', prefix: 'hbatis');
+ * $cache = RedisCache::fromUrl('redis://127.0.0.1:6379', prefix: 'pbatis');
  * $engine->setCache($cache);
  * }</pre>
  *
@@ -33,7 +33,7 @@ final class RedisCache implements CacheInterface
 
     public function __construct(
         \Redis $redis,
-        private string $prefix = 'hbatis',
+        private string $prefix = 'pbatis',
         ?CacheSerializer $serializer = null,
         private int $defaultTtl = 0,
     ) {
@@ -46,17 +46,17 @@ final class RedisCache implements CacheInterface
      */
     public static function fromUrl(
         string $url,
-        string $prefix = 'hbatis',
+        string $prefix = 'pbatis',
         ?CacheSerializer $serializer = null,
         int $defaultTtl = 0,
     ): self {
         if (!class_exists(\Redis::class)) {
-            throw HbatisException::argumentError(
+            throw PbatisException::argumentError(
                 'Redis 缓存需要 phpredis 扩展（ext-redis），当前环境未安装');
         }
         $parts = parse_url($url);
         if ($parts === false || !isset($parts['scheme'])) {
-            throw HbatisException::argumentError('无法解析 Redis URL：' . $url);
+            throw PbatisException::argumentError('无法解析 Redis URL：' . $url);
         }
         $redis = new \Redis();
         $host = $parts['host'] ?? '127.0.0.1';
@@ -79,7 +79,7 @@ final class RedisCache implements CacheInterface
                 $redis->select($db);
             }
         } catch (\RedisException $e) {
-            throw HbatisException::databaseError('连接 Redis 失败：' . $url, $e);
+            throw PbatisException::databaseError('连接 Redis 失败：' . $url, $e);
         }
         return new self($redis, $prefix, $serializer, $defaultTtl);
     }

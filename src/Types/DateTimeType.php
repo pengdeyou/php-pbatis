@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Types;
+namespace Pbatis\Types;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use Hbatis\Dialect\Dialect;
+use Pbatis\Dialect\Dialect;
 
 /** 日期时间（DATETIME / TIMESTAMP）。 */
 class DateTimeType extends AbstractType

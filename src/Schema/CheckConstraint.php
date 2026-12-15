@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Schema;
+namespace Pbatis\Schema;
 
 /** 检查约束。 */
 class CheckConstraint

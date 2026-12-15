@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Cache;
+namespace Pbatis\Cache;
 
 /**
  * PHP 原生序列化器。

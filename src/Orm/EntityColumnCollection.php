@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
-use Hbatis\Schema\ColumnCollection;
-use Hbatis\Schema\Table;
-use Hbatis\Sql\ColumnRef;
+use Pbatis\Schema\ColumnCollection;
+use Pbatis\Schema\Table;
+use Pbatis\Sql\ColumnRef;
 
 /**
  * 实体列访问器：把列引用路由到其所属的物理表。

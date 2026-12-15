@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
-use Hbatis\Cache\CacheInterface;
-use Hbatis\Connection;
-use Hbatis\Engine;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Orm\Exception\OptimisticLockException;
-use Hbatis\Orm\Interceptor\SessionInterceptor;
-use Hbatis\Orm\Tenant\TenantContext;
-use Hbatis\Schema\Column;
-use Hbatis\Schema\Table;
-use Hbatis\Sql\Delete;
-use Hbatis\Sql\Insert;
-use Hbatis\Sql\ProcedureCall;
-use Hbatis\Sql\Select;
-use Hbatis\Sql\SqlElement;
-use Hbatis\Sql\Update;
+use Pbatis\Cache\CacheInterface;
+use Pbatis\Connection;
+use Pbatis\Engine;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Orm\Exception\OptimisticLockException;
+use Pbatis\Orm\Interceptor\SessionInterceptor;
+use Pbatis\Orm\Tenant\TenantContext;
+use Pbatis\Schema\Column;
+use Pbatis\Schema\Table;
+use Pbatis\Sql\Delete;
+use Pbatis\Sql\Insert;
+use Pbatis\Sql\ProcedureCall;
+use Pbatis\Sql\Select;
+use Pbatis\Sql\SqlElement;
+use Pbatis\Sql\Update;
 
 /**
  * 会话：Unit of Work + 一级缓存 + 关系加载。
@@ -328,7 +328,7 @@ class Session
         $metadata = $this->registry->metadataFor($entityClass);
         $primaryKey = $metadata->getSinglePrimaryKey();
         if ($primaryKey === null) {
-            throw HbatisException::mappingError('复合主键实体请使用 find_by_key：' . $entityClass);
+            throw PbatisException::mappingError('复合主键实体请使用 find_by_key：' . $entityClass);
         }
         $cached = $this->identity_map_get($entityClass, $id);
         if ($cached !== null) {
@@ -396,14 +396,14 @@ class Session
             } elseif (array_key_exists($column->column, $key)) {
                 $value = $key[$column->column];
             } else {
-                throw HbatisException::argumentError(
+                throw PbatisException::argumentError(
                     '缺少主键列 ' . $column->column . ' 的值：' . $entityClass);
             }
             $values[] = $value;
             $conditions[] = $table->column($column->column)->eq($value);
         }
         if ($conditions === []) {
-            throw HbatisException::mappingError('实体没有主键：' . $entityClass);
+            throw PbatisException::mappingError('实体没有主键：' . $entityClass);
         }
         $identity = $this->identity_key(implode('#', array_map(
             static fn (mixed $v): string => is_scalar($v) ? (string) $v : md5(serialize($v)),
@@ -678,7 +678,7 @@ class Session
     }
 
     /** 执行原生语句。 */
-    public function execute(SqlElement $statement): \Hbatis\Result
+    public function execute(SqlElement $statement): \Pbatis\Result
     {
         return $this->connection()->execute($statement);
     }
@@ -694,12 +694,12 @@ class Session
      * <p>事务内不缓存；JOINED 继承跨多表不缓存。</p>
      */
     /** @deprecated 用 {@see executeCached()} 代替。 */
-    public function execute_cached(mixed ...$args): \Hbatis\Result
+    public function execute_cached(mixed ...$args): \Pbatis\Result
     {
         return $this->executeCached(...$args);
     }
 
-    public function executeCached(EntityMetadata $metadata, Select $select): \Hbatis\Result
+    public function executeCached(EntityMetadata $metadata, Select $select): \Pbatis\Result
     {
         $cache = $this->cache_backend($metadata);
         if ($cache === null) {
@@ -713,7 +713,7 @@ class Session
         $cached = $cache->get($namespace, $key);
         if (is_array($cached)) {
             $columnNames = $cached === [] ? [] : array_keys($cached[0]);
-            return new \Hbatis\Result($columnNames, $cached, count($cached));
+            return new \Pbatis\Result($columnNames, $cached, count($cached));
         }
         $result = $this->executeRead($select);
         $rows = $result->all();
@@ -795,7 +795,7 @@ class Session
         $metadata = $this->registry->metadataFor($owners[0]::class);
         $relationship = $metadata->getRelationship($property);
         if ($relationship === null) {
-            throw HbatisException::mappingError('实体 ' . $metadata->entityClass . ' 没有关系 ' . $property);
+            throw PbatisException::mappingError('实体 ' . $metadata->entityClass . ' 没有关系 ' . $property);
         }
         match ($relationship->kind) {
             RelationshipMetadata::MANY_TO_ONE => $this->batch_to_one($owners, $metadata, $relationship),
@@ -919,11 +919,11 @@ class Session
         $joinTable = new Table($relationship->joinTable ?? '');
         $joinTable->appendColumn(new Column(
             $relationship->joinColumns ?? '',
-            new \Hbatis\Types\IntegerType()
+            new \Pbatis\Types\IntegerType()
         ));
         $joinTable->appendColumn(new Column(
             $relationship->inverseJoinColumns ?? '',
-            new \Hbatis\Types\IntegerType()
+            new \Pbatis\Types\IntegerType()
         ));
         $select = (new Select())
             ->select($targetTable->column($targetPrimaryKey->column)->label('__fk__'))
@@ -1022,7 +1022,7 @@ class Session
     {
         $ownerPrimaryKey = $ownerMeta->getSinglePrimaryKey();
         if ($ownerPrimaryKey === null) {
-            throw HbatisException::mappingError('复合主键暂不支持关系加载：' . $ownerMeta->entityClass);
+            throw PbatisException::mappingError('复合主键暂不支持关系加载：' . $ownerMeta->entityClass);
         }
         $ownerId = $this->propertyValue($owner, $ownerPrimaryKey->property);
         if ($ownerId === null) {
@@ -1031,7 +1031,7 @@ class Session
         $targetMeta = $this->registry->metadataFor($relationship->target);
         $targetRelationship = $targetMeta->getRelationship($relationship->mappedBy ?? '');
         if ($targetRelationship === null) {
-            throw HbatisException::mappingError(
+            throw PbatisException::mappingError(
                 '目标实体 ' . $targetMeta->entityClass . ' 上没有关系 ' . $relationship->mappedBy);
         }
         $foreignKeyColumn = $this->foreign_key_column($targetMeta, $targetRelationship);
@@ -1052,7 +1052,7 @@ class Session
     {
         $ownerPrimaryKey = $ownerMeta->getSinglePrimaryKey();
         if ($ownerPrimaryKey === null) {
-            throw HbatisException::mappingError('复合主键暂不支持关系加载：' . $ownerMeta->entityClass);
+            throw PbatisException::mappingError('复合主键暂不支持关系加载：' . $ownerMeta->entityClass);
         }
         $ownerId = $this->propertyValue($owner, $ownerPrimaryKey->property);
         if ($ownerId === null) {
@@ -1062,11 +1062,11 @@ class Session
         $targetTable = $this->tableOf($targetMeta);
         $targetPrimaryKey = $targetMeta->getSinglePrimaryKey();
         if ($targetPrimaryKey === null) {
-            throw HbatisException::mappingError('复合主键暂不支持关系加载：' . $targetMeta->entityClass);
+            throw PbatisException::mappingError('复合主键暂不支持关系加载：' . $targetMeta->entityClass);
         }
         $joinTable = new Table($relationship->joinTable ?? '');
-        $joinTable->appendColumn(new Column($relationship->joinColumns ?? '', new \Hbatis\Types\IntegerType()));
-        $joinTable->appendColumn(new Column($relationship->inverseJoinColumns ?? '', new \Hbatis\Types\IntegerType()));
+        $joinTable->appendColumn(new Column($relationship->joinColumns ?? '', new \Pbatis\Types\IntegerType()));
+        $joinTable->appendColumn(new Column($relationship->inverseJoinColumns ?? '', new \Pbatis\Types\IntegerType()));
 
         $select = (new Select())
             ->selectFrom($targetTable)
@@ -1170,7 +1170,7 @@ class Session
     }
 
     /** 回填自增主键。 */
-    private function backfill_primary_key(object $entity, EntityMetadata $metadata, \Hbatis\Result $result): void
+    private function backfill_primary_key(object $entity, EntityMetadata $metadata, \Pbatis\Result $result): void
     {
         $primaryKey = $metadata->getSinglePrimaryKey();
         if ($primaryKey === null || !$primaryKey->autoincrement) {
@@ -1300,11 +1300,11 @@ class Session
             $joinTable = new Table($relationship->joinTable ?? '');
             $joinTable->appendColumn(new Column(
                 $relationship->joinColumns ?? '',
-                new \Hbatis\Types\IntegerType()
+                new \Pbatis\Types\IntegerType()
             ));
             $joinTable->appendColumn(new Column(
                 $relationship->inverseJoinColumns ?? '',
-                new \Hbatis\Types\IntegerType()
+                new \Pbatis\Types\IntegerType()
             ));
             foreach ($value as $target) {
                 if (!is_object($target)) {
@@ -1365,7 +1365,7 @@ class Session
         if ($versionColumn !== null) {
             $oldVersion = $snapshot[$versionColumn->column] ?? null;
             if ($oldVersion === null) {
-                throw HbatisException::mappingError(
+                throw PbatisException::mappingError(
                     '实体缺少版本快照，无法执行乐观锁更新：' . $metadata->entityClass);
             }
             $newVersion = ((int) $oldVersion) + 1;
@@ -1481,7 +1481,7 @@ class Session
         foreach ($metadata->getPrimaryKeyColumns() as $column) {
             $value = $this->propertyValue($entity, $column->property);
             if ($value === null) {
-                throw HbatisException::mappingError(
+                throw PbatisException::mappingError(
                     '实体没有主键值，拒绝执行写操作：' . $metadata->entityClass);
             }
             $conditions[] = $table->column($column->column)->eq($value);
@@ -1492,7 +1492,7 @@ class Session
                 ->eq($tenantColumn->type->convert(TenantContext::get()));
         }
         if ($conditions === []) {
-            throw HbatisException::mappingError('实体没有主键：' . $metadata->entityClass);
+            throw PbatisException::mappingError('实体没有主键：' . $metadata->entityClass);
         }
         return $conditions;
     }
@@ -1569,7 +1569,7 @@ class Session
     {
         $metadata = $this->registry->metadataFor($entity::class);
         if ($metadata->softDeleteColumn === null) {
-            throw HbatisException::mappingError(
+            throw PbatisException::mappingError(
                 '实体没有启用逻辑删除：' . $metadata->entityClass);
         }
         $table = $this->tableOf($metadata);
@@ -1625,7 +1625,7 @@ class Session
         }
         $tenant = TenantContext::get();
         if ($tenant === null) {
-            throw HbatisException::mappingError(
+            throw PbatisException::mappingError(
                 '访问租户实体 ' . $metadata->entityClass . ' 前必须设置 TenantContext');
         }
         return $table->column($column->column)->eq($column->type->convert($tenant));
@@ -1681,7 +1681,7 @@ class Session
         // 主表补齐全部列（供 findColumn / getType 解析）
         foreach ($metadata->columns as $column) {
             if ($main->findColumn($column->column) === null) {
-                $main->appendColumn(new \Hbatis\Schema\Column(
+                $main->appendColumn(new \Pbatis\Schema\Column(
                     $column->column,
                     $column->type,
                     $column->primaryKey,
@@ -1694,7 +1694,7 @@ class Session
         }
         if ($metadata->discriminatorColumn !== null
             && $main->findColumn($metadata->discriminatorColumn->column) === null) {
-            $main->appendColumn(new \Hbatis\Schema\Column(
+            $main->appendColumn(new \Pbatis\Schema\Column(
                 $metadata->discriminatorColumn->column,
                 $metadata->discriminatorColumn->type,
                 false,
@@ -1930,7 +1930,7 @@ class Session
     public function connection(): Connection
     {
         if ($this->closed) {
-            throw HbatisException::invalidTransactionState('会话已关闭');
+            throw PbatisException::invalidTransactionState('会话已关闭');
         }
         if ($this->connection === null) {
             $this->connection = $this->engine->connect();
@@ -1952,7 +1952,7 @@ class Session
     public function readConnection(): Connection
     {
         if ($this->closed) {
-            throw HbatisException::invalidTransactionState('会话已关闭');
+            throw PbatisException::invalidTransactionState('会话已关闭');
         }
         if ($this->inTransaction) {
             return $this->connection();
@@ -1976,9 +1976,9 @@ class Session
      * }</pre>
      *
      * @param string $name 过程名
-     * @param array<int, mixed|\Hbatis\Sql\ProcedureParam> $params IN 参数
+     * @param array<int, mixed|\Pbatis\Sql\ProcedureParam> $params IN 参数
      */
-    public function callProcedure(string $name, array $params = []): \Hbatis\Result
+    public function callProcedure(string $name, array $params = []): \Pbatis\Result
     {
         return $this->execute(new ProcedureCall($name, $params, ProcedureCall::PROCEDURE));
     }
@@ -1990,19 +1990,19 @@ class Session
     }
 
     /** 调用表函数并返回结果集（走主库连接）。 */
-    public function callTableFunction(string $name, array $params = []): \Hbatis\Result
+    public function callTableFunction(string $name, array $params = []): \Pbatis\Result
     {
         return $this->execute(new ProcedureCall($name, $params, ProcedureCall::TABLE_FUNCTION));
     }
 
     /** 执行只读语句（走从库路由）。 */
     /** @deprecated 用 {@see executeRead()} 代替。 */
-    public function execute_read(mixed ...$args): \Hbatis\Result
+    public function execute_read(mixed ...$args): \Pbatis\Result
     {
         return $this->executeRead(...$args);
     }
 
-    public function executeRead(SqlElement $statement): \Hbatis\Result
+    public function executeRead(SqlElement $statement): \Pbatis\Result
     {
         return $this->readConnection()->execute($statement);
     }

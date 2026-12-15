@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
 /** 字面量 SQL 片段（不参数化）。 */
 class Literal implements SqlElement

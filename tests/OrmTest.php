@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\ManyToMany;
-use Hbatis\Orm\Attribute\ManyToOne;
-use Hbatis\Orm\Attribute\OneToMany;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\Model;
-use Hbatis\Orm\SessionFactory;
-use Hbatis\Schema\Column as SchemaColumn;
-use Hbatis\Schema\MetaData;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\NumericType;
-use Hbatis\Types\StringType;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\ManyToMany;
+use Pbatis\Orm\Attribute\ManyToOne;
+use Pbatis\Orm\Attribute\OneToMany;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\Model;
+use Pbatis\Orm\SessionFactory;
+use Pbatis\Schema\Column as SchemaColumn;
+use Pbatis\Schema\MetaData;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\NumericType;
+use Pbatis\Types\StringType;
 
 /** ORM 层测试：实体映射、关系、Unit of Work。 */
 class OrmTest extends Fixtures
@@ -248,7 +248,7 @@ class OrmTest extends Fixtures
         $other = $this->factory->openSession();
         $table = $other->tableOf($other->getRegistry()->metadataFor(OrmUser::class));
         $other->execute(
-            (new \Hbatis\Sql\Update($table))
+            (new \Pbatis\Sql\Update($table))
                 ->where($table->id->eq($user->id))
                 ->values(['name' => '新名字'])
         );
@@ -296,7 +296,7 @@ class OrmTest extends Fixtures
     private function createJoinTable(): void
     {
         $metadata = new MetaData();
-        $metadata->addTable(new \Hbatis\Schema\Table(
+        $metadata->addTable(new \Pbatis\Schema\Table(
             'student_course',
             $metadata,
             SchemaColumn::make('student_id', new IntegerType(), ['primary_key' => true]),
@@ -404,6 +404,6 @@ class OrmTyped extends Model
     #[Column('balance', type: NumericType::class)]
     public ?string $balance = null;
 
-    #[Column('active', type: \Hbatis\Types\BooleanType::class)]
+    #[Column('active', type: \Pbatis\Types\BooleanType::class)]
     public ?bool $active = null;
 }

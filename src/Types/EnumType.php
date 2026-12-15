@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Types;
+namespace Pbatis\Types;
 
 use BackedEnum;
-use Hbatis\Dialect\Dialect;
+use Pbatis\Dialect\Dialect;
 
 /** 枚举（映射 PHP 枚举的标量值）。 */
 class EnumType extends AbstractType

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\Attribute\Version;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Orm\MetadataRegistry;
-use Hbatis\Orm\Model;
-use Hbatis\Orm\SessionFactory;
-use Hbatis\Orm\Tenant\TenantContext;
+use Pbatis\Engine;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\Attribute\Version;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Orm\MetadataRegistry;
+use Pbatis\Orm\Model;
+use Pbatis\Orm\SessionFactory;
+use Pbatis\Orm\Tenant\TenantContext;
 use PHPUnit\Framework\TestCase;
 
 /** 批量插入实体。 */
@@ -65,7 +65,7 @@ class BulkTenanted extends Model
     #[Column('name', length: 50)]
     public ?string $name = null;
 
-    #[\Hbatis\Orm\Attribute\TenantId]
+    #[\Pbatis\Orm\Attribute\TenantId]
     #[Column('tenant_id')]
     public ?int $tenantId = null;
 }
@@ -76,12 +76,12 @@ class BulkTenanted extends Model
 class BulkOperationTest extends TestCase
 {
     private Engine $engine;
-    private \Hbatis\Schema\MetaData $metadata;
+    private \Pbatis\Schema\MetaData $metadata;
 
     protected function setUp(): void
     {
         $this->engine = new Engine('sqlite:///:memory:');
-        $this->metadata = new \Hbatis\Schema\MetaData();
+        $this->metadata = new \Pbatis\Schema\MetaData();
 
         $registry = new MetadataRegistry();
         $registry->register(BulkItem::class);
@@ -92,27 +92,27 @@ class BulkOperationTest extends TestCase
             ->registry($registry)
             ->build();
 
-        $this->metadata->addTable(new \Hbatis\Schema\Table(
+        $this->metadata->addTable(new \Pbatis\Schema\Table(
             'bulk_items',
             $this->metadata,
-            \Hbatis\Schema\Column::make('id', new \Hbatis\Types\IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
-            \Hbatis\Schema\Column::make('name', new \Hbatis\Types\StringType(50)),
-            \Hbatis\Schema\Column::make('qty', new \Hbatis\Types\IntegerType()),
-            \Hbatis\Schema\Column::make('price', new \Hbatis\Types\NumericType(10, 2)),
+            \Pbatis\Schema\Column::make('id', new \Pbatis\Types\IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
+            \Pbatis\Schema\Column::make('name', new \Pbatis\Types\StringType(50)),
+            \Pbatis\Schema\Column::make('qty', new \Pbatis\Types\IntegerType()),
+            \Pbatis\Schema\Column::make('price', new \Pbatis\Types\NumericType(10, 2)),
         ));
-        $this->metadata->addTable(new \Hbatis\Schema\Table(
+        $this->metadata->addTable(new \Pbatis\Schema\Table(
             'bulk_versioned',
             $this->metadata,
-            \Hbatis\Schema\Column::make('id', new \Hbatis\Types\IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
-            \Hbatis\Schema\Column::make('name', new \Hbatis\Types\StringType(50)),
-            \Hbatis\Schema\Column::make('version', new \Hbatis\Types\IntegerType()),
+            \Pbatis\Schema\Column::make('id', new \Pbatis\Types\IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
+            \Pbatis\Schema\Column::make('name', new \Pbatis\Types\StringType(50)),
+            \Pbatis\Schema\Column::make('version', new \Pbatis\Types\IntegerType()),
         ));
-        $this->metadata->addTable(new \Hbatis\Schema\Table(
+        $this->metadata->addTable(new \Pbatis\Schema\Table(
             'bulk_tenants',
             $this->metadata,
-            \Hbatis\Schema\Column::make('id', new \Hbatis\Types\IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
-            \Hbatis\Schema\Column::make('name', new \Hbatis\Types\StringType(50)),
-            \Hbatis\Schema\Column::make('tenant_id', new \Hbatis\Types\IntegerType()),
+            \Pbatis\Schema\Column::make('id', new \Pbatis\Types\IntegerType(), ['primary_key' => true, 'autoincrement' => true]),
+            \Pbatis\Schema\Column::make('name', new \Pbatis\Types\StringType(50)),
+            \Pbatis\Schema\Column::make('tenant_id', new \Pbatis\Types\IntegerType()),
         ));
         $this->metadata->createAll($this->engine);
 
@@ -149,7 +149,7 @@ class BulkOperationTest extends TestCase
         $session = $this->factory->openSession();
         $executed = [];
         $engine = $this->engine;
-        $engine->on(\Hbatis\Event\Event::BEFORE_CURSOR_EXECUTE, function ($conn, $stmt) use (&$executed): void {
+        $engine->on(\Pbatis\Event\Event::BEFORE_CURSOR_EXECUTE, function ($conn, $stmt) use (&$executed): void {
             $executed[] = $stmt->sql;
         });
         $session->bulkInsert(BulkItem::class, [
@@ -167,7 +167,7 @@ class BulkOperationTest extends TestCase
         $session = $this->factory->openSession();
         $executed = [];
         $engine = $this->engine;
-        $engine->on(\Hbatis\Event\Event::BEFORE_CURSOR_EXECUTE, function ($conn, $stmt) use (&$executed): void {
+        $engine->on(\Pbatis\Event\Event::BEFORE_CURSOR_EXECUTE, function ($conn, $stmt) use (&$executed): void {
             $executed[] = $stmt->sql;
         });
         $session->bulkInsert(BulkItem::class, [
@@ -226,7 +226,7 @@ class BulkOperationTest extends TestCase
         ]);
         $executed = [];
         $engine = $this->engine;
-        $engine->on(\Hbatis\Event\Event::BEFORE_CURSOR_EXECUTE, function ($conn, $stmt) use (&$executed): void {
+        $engine->on(\Pbatis\Event\Event::BEFORE_CURSOR_EXECUTE, function ($conn, $stmt) use (&$executed): void {
             $executed[] = $stmt->sql;
         });
         $session->bulkUpdate(BulkItem::class, [
@@ -260,7 +260,7 @@ class BulkOperationTest extends TestCase
     public function testBulkUpdateRequiresPrimaryKey(): void
     {
         $session = $this->factory->openSession();
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('缺少主键值');
         $session->bulkUpdate(BulkItem::class, [['name' => 'x']]);
     }
@@ -268,7 +268,7 @@ class BulkOperationTest extends TestCase
     public function testBulkUpdateRejectsUnknownColumn(): void
     {
         $session = $this->factory->openSession();
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('没有列');
         $session->bulkUpdate(BulkItem::class, [['id' => 1, 'nope' => 'x']]);
     }
@@ -276,7 +276,7 @@ class BulkOperationTest extends TestCase
     public function testBulkInsertRejectsUnknownColumn(): void
     {
         $session = $this->factory->openSession();
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('没有列');
         $session->bulkInsert(BulkItem::class, [['nope' => 'x']]);
     }
@@ -338,7 +338,7 @@ class BulkOperationTest extends TestCase
         }
         $executed = [];
         $engine = $this->engine;
-        $engine->on(\Hbatis\Event\Event::BEFORE_CURSOR_EXECUTE, function ($conn, $stmt) use (&$executed): void {
+        $engine->on(\Pbatis\Event\Event::BEFORE_CURSOR_EXECUTE, function ($conn, $stmt) use (&$executed): void {
             $executed[] = $stmt->sql;
         });
         $affected = $session->bulkInsert(BulkItem::class, $rows);
@@ -427,7 +427,7 @@ class BulkOperationTest extends TestCase
         }
         $executed = [];
         $engine = $this->engine;
-        $engine->on(\Hbatis\Event\Event::BEFORE_CURSOR_EXECUTE, function ($conn, $stmt) use (&$executed): void {
+        $engine->on(\Pbatis\Event\Event::BEFORE_CURSOR_EXECUTE, function ($conn, $stmt) use (&$executed): void {
             $executed[] = $stmt->sql;
         });
         $session->bulkSave($entities);
@@ -462,7 +462,7 @@ class BulkOperationTest extends TestCase
         $session = $this->factory->openSession();
         $e = new BulkItem();
         $e->name = '无主键';
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('没有主键值');
         $session->bulkRemove([$e]);
     }

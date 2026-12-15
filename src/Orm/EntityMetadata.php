@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
-use Hbatis\Schema\Column as SchemaColumn;
-use Hbatis\Schema\ForeignKey;
-use Hbatis\Schema\Table;
+use Pbatis\Schema\Column as SchemaColumn;
+use Pbatis\Schema\ForeignKey;
+use Pbatis\Schema\Table;
 
 /** 实体元数据。 */
 class EntityMetadata

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
-use Hbatis\Types\Type;
+use Pbatis\Types\Type;
 
 /** 二元表达式：{@code left op right}。 */
 class BinaryExpression implements SqlElement

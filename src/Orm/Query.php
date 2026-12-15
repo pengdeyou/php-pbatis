@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Schema\Table;
-use Hbatis\Sql\Delete;
-use Hbatis\Sql\Select;
-use Hbatis\Sql\SqlElement;
-use Hbatis\Sql\Update;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Schema\Table;
+use Pbatis\Sql\Delete;
+use Pbatis\Sql\Select;
+use Pbatis\Sql\SqlElement;
+use Pbatis\Sql\Update;
 
 /**
  * ORM 查询门面。
@@ -21,7 +21,7 @@ class Query
     /** @var SqlElement[] */
     private array $conditions = [];
 
-    /** @var \Hbatis\Sql\OrderByElement[] */
+    /** @var \Pbatis\Sql\OrderByElement[] */
     private array $orderBy = [];
 
     private ?int $limit = null;
@@ -61,7 +61,7 @@ class Query
             // 按属性名或列名都能定位（findColumn 两者都查）
             $column = $metadata->findColumn((string) $property);
             if ($column === null) {
-                throw HbatisException::mappingError(
+                throw PbatisException::mappingError(
                     '实体 ' . $this->entityClass . ' 没有列 ' . $property);
             }
             if ($value === null) {
@@ -85,7 +85,7 @@ class Query
         $metadata = $this->session->getRegistry()->metadataFor($this->entityClass);
         $table = $this->session->tableOf($metadata);
         foreach ($expressions as $expression) {
-            if ($expression instanceof \Hbatis\Sql\OrderByElement) {
+            if ($expression instanceof \Pbatis\Sql\OrderByElement) {
                 $this->orderBy[] = $expression;
                 continue;
             }
@@ -98,7 +98,7 @@ class Query
                 continue;
             }
             if ($expression instanceof SqlElement) {
-                $this->orderBy[] = new \Hbatis\Sql\OrderByElement($expression, true);
+                $this->orderBy[] = new \Pbatis\Sql\OrderByElement($expression, true);
             }
         }
         return $this;
@@ -174,7 +174,7 @@ class Query
     {
         $items = $this->all();
         if (count($items) > 1) {
-            throw HbatisException::mappingError(
+            throw PbatisException::mappingError(
                 '期望一行，实际返回 ' . count($items) . ' 行');
         }
         return $items[0] ?? null;
@@ -186,7 +186,7 @@ class Query
         $metadata = $this->session->getRegistry()->metadataFor($this->entityClass);
         $table = $this->session->tableOf($metadata);
         $select = $this->session->entitySelect($metadata)
-            ->select(new \Hbatis\Sql\FunctionCall('COUNT', [new \Hbatis\Sql\ColumnRef(null, '*')]));
+            ->select(new \Pbatis\Sql\FunctionCall('COUNT', [new \Pbatis\Sql\ColumnRef(null, '*')]));
         foreach ($this->conditions as $condition) {
             $select->where($condition);
         }
@@ -242,7 +242,7 @@ class Query
         foreach ($values as $property => $value) {
             $column = $metadata->findColumn((string) $property);
             if ($column === null) {
-                throw HbatisException::mappingError(
+                throw PbatisException::mappingError(
                     '实体 ' . $this->entityClass . ' 没有列 ' . $property);
             }
             $update->set($column->column, $value === null ? null : $column->type->convert($value));

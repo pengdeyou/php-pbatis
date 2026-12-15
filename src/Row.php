@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis;
+namespace Pbatis;
 
 /**
  * 结果行：支持属性访问 {@code $row->id}，与 PyBatis 的行对象一致。

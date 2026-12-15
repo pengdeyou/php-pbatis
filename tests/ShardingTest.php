@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Engine;
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Orm\MetadataRegistry;
-use Hbatis\Orm\Model;
-use Hbatis\Orm\SessionFactory;
-use Hbatis\Orm\Sharding\ShardedSession;
+use Pbatis\Engine;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Orm\MetadataRegistry;
+use Pbatis\Orm\Model;
+use Pbatis\Orm\SessionFactory;
+use Pbatis\Orm\Sharding\ShardedSession;
 use PHPUnit\Framework\TestCase;
 
 /** 分片实体。 */
@@ -47,7 +47,7 @@ class ShardingTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->dir = sys_get_temp_dir() . '/hbatis_shard_' . getmypid() . '_' . uniqid();
+        $this->dir = sys_get_temp_dir() . '/pbatis_shard_' . getmypid() . '_' . uniqid();
         mkdir($this->dir, 0777, true);
         $this->masterPath = $this->dir . '/master.db';
         $this->shard0Path = $this->dir . '/shard0.db';
@@ -105,7 +105,7 @@ class ShardingTest extends TestCase
         $engine = new Engine('sqlite://' . $path);
         try {
             return $engine->execute(
-                (new \Hbatis\Sql\Select())->selectFrom(new \Hbatis\Schema\Table('shard_orders'))
+                (new \Pbatis\Sql\Select())->selectFrom(new \Pbatis\Schema\Table('shard_orders'))
             )->all();
         } finally {
             $engine->dispose();
@@ -302,7 +302,7 @@ class ShardingTest extends TestCase
         $factory->createAll();
 
         $session = $factory->openSession();
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('必须先指定分片');
         $session->bulkInsert(ShardOrder::class, [
             ['user_id' => 1, 'amount' => 10.0],
@@ -313,7 +313,7 @@ class ShardingTest extends TestCase
     {
         $factory = $this->factory();
         $session = $factory->openSession();
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('未知分片');
         $session->forShard('nope');
     }
@@ -326,7 +326,7 @@ class ShardingTest extends TestCase
         $session = $factory->openSession();
         $order = new ShardOrder();
         $order->amount = 1.0;   // 缺分片键
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('分片键');
         $session->add($order);
         $session->commit();

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
-use Hbatis\Schema\Table;
+use Pbatis\Schema\Table;
 
 /** UPDATE 语句。 */
 class Update implements SqlElement
@@ -63,7 +63,7 @@ class Update implements SqlElement
         $columnType = $this->table->findColumn($column)?->type;
         foreach ($cases as $item) {
             if (!is_array($item)) {
-                throw new \Hbatis\Orm\Exception\HbatisException('CASE WHEN 的每一项必须是 [条件, 值] 数组');
+                throw new \Pbatis\Orm\Exception\PbatisException('CASE WHEN 的每一项必须是 [条件, 值] 数组');
             }
             if (array_key_exists('when', $item)) {
                 $condition = $item['when'];
@@ -73,7 +73,7 @@ class Update implements SqlElement
                 $value = $item[1] ?? null;
             }
             if (!$condition instanceof SqlElement) {
-                throw new \Hbatis\Orm\Exception\HbatisException('CASE WHEN 的条件必须是 SQL 表达式');
+                throw new \Pbatis\Orm\Exception\PbatisException('CASE WHEN 的条件必须是 SQL 表达式');
             }
             $case = $case->when(
                 $condition,

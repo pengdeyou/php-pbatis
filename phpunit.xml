@@ -7,7 +7,7 @@
          failOnWarning="true"
          failOnRisky="true">
     <testsuites>
-        <testsuite name="hbatis">
+        <testsuite name="pbatis">
             <directory suffix="Test.php">tests</directory>
             <directory suffix="IT.php">tests</directory>
         </testsuite>

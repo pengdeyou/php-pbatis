@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Dialect\MssqlDialect;
-use Hbatis\Dialect\MySqlDialect;
-use Hbatis\Dialect\OracleDialect;
-use Hbatis\Dialect\PostgreSqlDialect;
-use Hbatis\Dialect\SqliteDialect;
-use Hbatis\Engine;
-use Hbatis\Schema\Column;
-use Hbatis\Schema\MetaData;
-use Hbatis\Schema\Table;
-use Hbatis\Types\BooleanType;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\NumericType;
-use Hbatis\Types\StringType;
+use Pbatis\Dialect\MssqlDialect;
+use Pbatis\Dialect\MySqlDialect;
+use Pbatis\Dialect\OracleDialect;
+use Pbatis\Dialect\PostgreSqlDialect;
+use Pbatis\Dialect\SqliteDialect;
+use Pbatis\Engine;
+use Pbatis\Schema\Column;
+use Pbatis\Schema\MetaData;
+use Pbatis\Schema\Table;
+use Pbatis\Types\BooleanType;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\NumericType;
+use Pbatis\Types\StringType;
 use PHPUnit\Framework\TestCase;
 
 /** 方言差异测试：标识符引号、自增 DDL、分页语法。 */
@@ -75,7 +75,7 @@ class DialectTest extends TestCase
                 Column::make('name', new StringType(50)),
                 Column::make('active', new BooleanType(), ['default' => true]),
             );
-            $builder = new \Hbatis\Schema\DdlBuilder(
+            $builder = new \Pbatis\Schema\DdlBuilder(
                 match ($dialect) {
                     'mysql' => new MySqlDialect(),
                     'postgresql' => new PostgreSqlDialect(),
@@ -125,7 +125,7 @@ class DialectTest extends TestCase
 
     public function testEngineRejectsUnknownDialect(): void
     {
-        $this->expectException(\Hbatis\Orm\Exception\HbatisException::class);
+        $this->expectException(\Pbatis\Orm\Exception\PbatisException::class);
         new Engine('unknown://host/db');
     }
 }

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Hbatis;
+namespace Pbatis;
 
-use Hbatis\Event\Event;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Sql\BindParameter;
-use Hbatis\Sql\CompiledStatement;
-use Hbatis\Sql\Delete;
-use Hbatis\Sql\Insert;
-use Hbatis\Sql\SqlElement;
-use Hbatis\Sql\Update;
+use Pbatis\Event\Event;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Sql\BindParameter;
+use Pbatis\Sql\CompiledStatement;
+use Pbatis\Sql\Delete;
+use Pbatis\Sql\Insert;
+use Pbatis\Sql\SqlElement;
+use Pbatis\Sql\Update;
 
 /**
  * 数据库连接。
@@ -55,7 +55,7 @@ class Connection
             || $statement instanceof Update
             || $statement instanceof Delete;
         if ($isWrite && $this->replica) {
-            throw HbatisException::invalidTransactionState('只读（从库）连接不能执行写操作');
+            throw PbatisException::invalidTransactionState('只读（从库）连接不能执行写操作');
         }
         $compiled = $this->engine->getCompiler()->compile($statement);
         $result = $this->executeCompiled($compiled);
@@ -110,7 +110,7 @@ class Connection
             if ($events->has(Event::HANDLE_ERROR)) {
                 $events->dispatch(Event::HANDLE_ERROR, [$this, $compiled, $e]);
             }
-            throw HbatisException::databaseError('执行 SQL 失败：' . $compiled->sql, $e);
+            throw PbatisException::databaseError('执行 SQL 失败：' . $compiled->sql, $e);
         }
         if ($events->has(Event::AFTER_CURSOR_EXECUTE)) {
             $events->dispatch(Event::AFTER_CURSOR_EXECUTE, [$this, $compiled, $result]);

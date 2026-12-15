@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
 /** 编译后的语句：SQL 文本 + 绑定参数。 */
 class CompiledStatement

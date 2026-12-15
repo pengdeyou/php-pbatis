@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Event;
+namespace Pbatis\Event;
 
-use Hbatis\Orm\Exception\HbatisException;
+use Pbatis\Orm\Exception\PbatisException;
 
 /**
  * 事件分发器：按事件名注册监听器并分发。
@@ -126,7 +126,7 @@ final class EventDispatcher
     public function assertKnown(array $known, string $event): void
     {
         if (!in_array($event, $known, true)) {
-            throw HbatisException::argumentError(
+            throw PbatisException::argumentError(
                 '未知事件名：' . $event . '（可用事件：' . implode(' / ', $known) . '）'
             );
         }

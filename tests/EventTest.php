@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Tests;
+namespace Pbatis\Tests;
 
-use Hbatis\Connection;
-use Hbatis\Engine;
-use Hbatis\Event\Event;
-use Hbatis\Event\EventDispatcher;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Sql\CompiledStatement;
+use Pbatis\Connection;
+use Pbatis\Engine;
+use Pbatis\Event\Event;
+use Pbatis\Event\EventDispatcher;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Sql\CompiledStatement;
 use PHPUnit\Framework\TestCase;
 
-use function Hbatis\select;
+use function Pbatis\select;
 
 /**
  * 事件系统测试：引擎级与连接池级钩子、SQL 改写、异常处理。
@@ -34,23 +34,23 @@ class EventTest extends TestCase
 
     private function fileEngine(array $options = []): Engine
     {
-        $file = tempnam(sys_get_temp_dir(), 'hbatis_event_') . '.sqlite';
+        $file = tempnam(sys_get_temp_dir(), 'pbatis_event_') . '.sqlite';
         $this->tempFiles[] = $file;
         return new Engine('sqlite:///' . $file, $options);
     }
 
     /** 建一张带数据的表，返回可 select 的 Table。 */
-    private function tableWithData(Engine $engine): \Hbatis\Schema\Table
+    private function tableWithData(Engine $engine): \Pbatis\Schema\Table
     {
-        $metadata = new \Hbatis\Schema\MetaData();
-        $table = new \Hbatis\Schema\Table(
+        $metadata = new \Pbatis\Schema\MetaData();
+        $table = new \Pbatis\Schema\Table(
             't',
             $metadata,
-            \Hbatis\Schema\Column::make('id', new \Hbatis\Types\IntegerType(), ['primary_key' => true]),
-            \Hbatis\Schema\Column::make('name', new \Hbatis\Types\StringType(50)),
+            \Pbatis\Schema\Column::make('id', new \Pbatis\Types\IntegerType(), ['primary_key' => true]),
+            \Pbatis\Schema\Column::make('name', new \Pbatis\Types\StringType(50)),
         );
         $metadata->createAll($engine);
-        $engine->execute((new \Hbatis\Sql\Insert($table))->values([['id' => 1, 'name' => '张三']]));
+        $engine->execute((new \Pbatis\Sql\Insert($table))->values([['id' => 1, 'name' => '张三']]));
         return $table;
     }
 
@@ -85,7 +85,7 @@ class EventTest extends TestCase
         $engine = $this->fileEngine();
         $table = $this->tableWithData($engine);
         $rows = null;
-        $engine->on(Event::AFTER_CURSOR_EXECUTE, function (Connection $conn, CompiledStatement $st, \Hbatis\Result $r) use (&$rows): void {
+        $engine->on(Event::AFTER_CURSOR_EXECUTE, function (Connection $conn, CompiledStatement $st, \Pbatis\Result $r) use (&$rows): void {
             $rows = $r->all();
         });
         $engine->execute(select($table));
@@ -102,9 +102,9 @@ class EventTest extends TestCase
             $caught = $e;
         });
         try {
-            $engine->execute(select(new \Hbatis\Schema\Table('no_such_table', new \Hbatis\Schema\MetaData())));
+            $engine->execute(select(new \Pbatis\Schema\Table('no_such_table', new \Pbatis\Schema\MetaData())));
             $this->fail('应抛出数据库错误');
-        } catch (HbatisException) {
+        } catch (PbatisException) {
             // 预期
         }
         $this->assertInstanceOf(\PDOException::class, $caught);
@@ -182,7 +182,7 @@ class EventTest extends TestCase
     public function testUnknownEventNameIsRejected(): void
     {
         $engine = $this->fileEngine();
-        $this->expectException(HbatisException::class);
+        $this->expectException(PbatisException::class);
         $this->expectExceptionMessage('未知事件名');
         $engine->on('not_an_event', function (): void {});
         $engine->dispose();

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
-use Hbatis\Types\Type;
+use Pbatis\Types\Type;
 
 /** BETWEEN 表达式。 */
 class BetweenExpression implements SqlElement

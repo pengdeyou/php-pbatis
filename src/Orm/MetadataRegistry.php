@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm;
+namespace Pbatis\Orm;
 
-use Hbatis\Orm\Attribute\Column;
-use Hbatis\Orm\Attribute\CreatedAt;
-use Hbatis\Orm\Attribute\DiscriminatorColumn;
-use Hbatis\Orm\Attribute\DiscriminatorValue;
-use Hbatis\Orm\Attribute\Entity;
-use Hbatis\Orm\Attribute\Id;
-use Hbatis\Orm\Attribute\Inheritance;
-use Hbatis\Orm\Attribute\ManyToMany;
-use Hbatis\Orm\Attribute\ManyToOne;
-use Hbatis\Orm\Attribute\OneToMany;
-use Hbatis\Orm\Attribute\SoftDelete;
-use Hbatis\Orm\Attribute\Table;
-use Hbatis\Orm\Attribute\TenantId;
-use Hbatis\Orm\Attribute\UpdatedAt;
-use Hbatis\Orm\Attribute\Version;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Types\BooleanType;
-use Hbatis\Types\DateTimeType;
-use Hbatis\Types\FloatType;
-use Hbatis\Types\IntegerType;
-use Hbatis\Types\JsonType;
-use Hbatis\Types\StringType;
-use Hbatis\Types\Type;
+use Pbatis\Orm\Attribute\Column;
+use Pbatis\Orm\Attribute\CreatedAt;
+use Pbatis\Orm\Attribute\DiscriminatorColumn;
+use Pbatis\Orm\Attribute\DiscriminatorValue;
+use Pbatis\Orm\Attribute\Entity;
+use Pbatis\Orm\Attribute\Id;
+use Pbatis\Orm\Attribute\Inheritance;
+use Pbatis\Orm\Attribute\ManyToMany;
+use Pbatis\Orm\Attribute\ManyToOne;
+use Pbatis\Orm\Attribute\OneToMany;
+use Pbatis\Orm\Attribute\SoftDelete;
+use Pbatis\Orm\Attribute\Table;
+use Pbatis\Orm\Attribute\TenantId;
+use Pbatis\Orm\Attribute\UpdatedAt;
+use Pbatis\Orm\Attribute\Version;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Types\BooleanType;
+use Pbatis\Types\DateTimeType;
+use Pbatis\Types\FloatType;
+use Pbatis\Types\IntegerType;
+use Pbatis\Types\JsonType;
+use Pbatis\Types\StringType;
+use Pbatis\Types\Type;
 
 /**
  * 实体元数据注册表：解析属性并缓存。
@@ -45,11 +45,11 @@ class MetadataRegistry
             return $this->entities[$entityClass];
         }
         if (!class_exists($entityClass)) {
-            throw HbatisException::mappingError('实体类不存在：' . $entityClass);
+            throw PbatisException::mappingError('实体类不存在：' . $entityClass);
         }
         $reflection = new \ReflectionClass($entityClass);
         if ($reflection->getAttributes(Entity::class) === []) {
-            throw HbatisException::mappingError('类 ' . $entityClass . ' 缺少 #[Entity] 标注');
+            throw PbatisException::mappingError('类 ' . $entityClass . ' 缺少 #[Entity] 标注');
         }
         $tableAttribute = $reflection->getAttributes(Table::class)[0] ?? null;
         $tableName = $tableAttribute !== null
@@ -76,7 +76,7 @@ class MetadataRegistry
             : null;
         if ($inheritanceStrategy !== null
             && !in_array($inheritanceStrategy, ['JOINED', 'SINGLE_TABLE'], true)) {
-            throw HbatisException::mappingError('不支持的继承策略：' . $inheritanceStrategy);
+            throw PbatisException::mappingError('不支持的继承策略：' . $inheritanceStrategy);
         }
 
         $rootTableName = $isInheritedEntity
@@ -246,7 +246,7 @@ class MetadataRegistry
         }
 
         if ($primaryKeys === []) {
-            throw HbatisException::mappingError('实体 ' . $entityClass . ' 没有主键（缺少 #[Id]）');
+            throw PbatisException::mappingError('实体 ' . $entityClass . ' 没有主键（缺少 #[Id]）');
         }
 
         $metadata = new EntityMetadata(
@@ -344,7 +344,7 @@ class MetadataRegistry
         if ($attribute->type !== null) {
             $typeClass = $attribute->type;
             if (!is_subclass_of($typeClass, Type::class)) {
-                throw HbatisException::mappingError('类型必须实现 Hbatis\Types\Type：' . $typeClass);
+                throw PbatisException::mappingError('类型必须实现 Pbatis\Types\Type：' . $typeClass);
             }
             /** @var Type $type */
             $type = new $typeClass();

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Event;
+namespace Pbatis\Event;
 
 /**
  * 事件名常量。

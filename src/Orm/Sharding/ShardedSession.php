@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Orm\Sharding;
+namespace Pbatis\Orm\Sharding;
 
-use Hbatis\Connection;
-use Hbatis\Engine;
-use Hbatis\Orm\Exception\HbatisException;
-use Hbatis\Orm\MetadataRegistry;
-use Hbatis\Orm\Session;
-use Hbatis\Result;
-use Hbatis\Sql\BinaryExpression;
-use Hbatis\Sql\BindParameter;
-use Hbatis\Sql\ClauseList;
-use Hbatis\Sql\ColumnRef;
-use Hbatis\Sql\Delete;
-use Hbatis\Sql\Insert;
-use Hbatis\Sql\Literal;
-use Hbatis\Sql\Select;
-use Hbatis\Sql\SqlElement;
-use Hbatis\Sql\Update;
+use Pbatis\Connection;
+use Pbatis\Engine;
+use Pbatis\Orm\Exception\PbatisException;
+use Pbatis\Orm\MetadataRegistry;
+use Pbatis\Orm\Session;
+use Pbatis\Result;
+use Pbatis\Sql\BinaryExpression;
+use Pbatis\Sql\BindParameter;
+use Pbatis\Sql\ClauseList;
+use Pbatis\Sql\ColumnRef;
+use Pbatis\Sql\Delete;
+use Pbatis\Sql\Insert;
+use Pbatis\Sql\Literal;
+use Pbatis\Sql\Select;
+use Pbatis\Sql\SqlElement;
+use Pbatis\Sql\Update;
 
 /**
  * 水平分片会话：把数据按分片键分散到多个独立数据库。
@@ -78,7 +78,7 @@ final class ShardedSession extends Session
      * @param array<string, Engine> $shards 分片 → 引擎
      * @param string $shardColumn 分片键列名（数据库列名）
      * @param callable|null $shardResolver 分片键值 → 分片 ID；默认按哈希取模
-     * @param \Hbatis\Orm\Interceptor\SessionInterceptor[] $interceptors 会话拦截器
+     * @param \Pbatis\Orm\Interceptor\SessionInterceptor[] $interceptors 会话拦截器
      */
     public function __construct(
         Engine $engine,
@@ -93,7 +93,7 @@ final class ShardedSession extends Session
             $this->bindShard((string) $shardId, $shardEngine);
         }
         if ($this->shards === []) {
-            throw HbatisException::argumentError('至少需要配置一个分片');
+            throw PbatisException::argumentError('至少需要配置一个分片');
         }
         $this->shardResolver = $shardResolver ?? self::default_resolver();
     }
@@ -138,7 +138,7 @@ final class ShardedSession extends Session
     public function forShard(string $shardId): self
     {
         if (!isset($this->shards[$shardId])) {
-            throw HbatisException::argumentError('未知分片：' . $shardId);
+            throw PbatisException::argumentError('未知分片：' . $shardId);
         }
         $clone = clone $this;
         $clone->pinnedShard = $shardId;
@@ -159,17 +159,17 @@ final class ShardedSession extends Session
         $metadata = $this->getRegistry()->metadataFor($entity::class);
         $column = $metadata->findColumn($this->shardColumn);
         if ($column === null) {
-            throw HbatisException::mappingError(
+            throw PbatisException::mappingError(
                 '实体 ' . $entity::class . ' 没有分片键列 ' . $this->shardColumn);
         }
         $value = $this->propertyValue($entity, $column->property);
         if ($value === null) {
-            throw HbatisException::mappingError(
+            throw PbatisException::mappingError(
                 '实体缺少分片键值（列 ' . $this->shardColumn . '）：' . $entity::class);
         }
         $shardId = ($this->shardResolver)($value, array_keys($this->shards));
         if (!isset($this->shards[$shardId])) {
-            throw HbatisException::argumentError('分片解析结果不存在：' . $shardId);
+            throw PbatisException::argumentError('分片解析结果不存在：' . $shardId);
         }
         $this->entityShards[$objectId] = $shardId;
         return $shardId;
@@ -222,7 +222,7 @@ final class ShardedSession extends Session
         if ($this->pinnedShard !== null) {
             return $this->shard_connection($this->pinnedShard);
         }
-        throw HbatisException::argumentError(
+        throw PbatisException::argumentError(
             '分片会话下的 mapping 级批量操作必须先指定分片：forShard(\'s0\')');
     }
 
@@ -293,7 +293,7 @@ final class ShardedSession extends Session
     private function shard_connection(string $shardId): Connection
     {
         if (!isset($this->shards[$shardId])) {
-            throw HbatisException::argumentError('未知分片：' . $shardId);
+            throw PbatisException::argumentError('未知分片：' . $shardId);
         }
         if (!isset($this->shardConnections[$shardId])) {
             $this->shardConnections[$shardId] = $this->shards[$shardId]->connect();
@@ -335,7 +335,7 @@ final class ShardedSession extends Session
     {
         $shardId = ($this->shardResolver)($value, array_keys($this->shards));
         if (!isset($this->shards[$shardId])) {
-            throw HbatisException::argumentError('分片解析结果不存在：' . $shardId);
+            throw PbatisException::argumentError('分片解析结果不存在：' . $shardId);
         }
         return $shardId;
     }

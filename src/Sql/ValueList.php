@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Hbatis\Sql;
+namespace Pbatis\Sql;
 
 /** 值列表（IN / 多值绑定）。 */
 class ValueList implements SqlElement
