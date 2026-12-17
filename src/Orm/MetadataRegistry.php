@@ -329,7 +329,12 @@ class MetadataRegistry
             if ($reflection->isAbstract() || $reflection->getAttributes(Entity::class) === []) {
                 continue;
             }
-            $this->register($class);
+            try {
+                $this->register($class);
+            } catch (PbatisException) {
+                // 跳过不合法的实体（如缺少 #[Id] 主键），避免影响其它实体的发现
+                continue;
+            }
         }
         return $this->entities();
     }

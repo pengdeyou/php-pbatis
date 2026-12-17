@@ -1164,9 +1164,34 @@ class Session
                 }
             }
             $value = $this->propertyValue($entity, $column->property);
-            $values[$column->column] = $value === null ? null : $column->type->convert($value);
+            if ($value === null) {
+                $values[$column->column] = null;
+                continue;
+            }
+            // 唯一索引列的零值写 NULL：否则多条记录的默认空值会互相冲突
+            // （与 Hibernate / MyBatis-Plus 的既有行为一致）。
+            if ($column->unique && !$column->primaryKey && $this->is_zero_value($value)) {
+                $values[$column->column] = null;
+                continue;
+            }
+            $values[$column->column] = $column->type->convert($value);
         }
         return $values;
+    }
+
+    /** 是否是「零值」（唯一索引列需要写 NULL 的场景）。 */
+    private function is_zero_value(mixed $value): bool
+    {
+        if (is_bool($value)) {
+            return $value === false;
+        }
+        if (is_int($value) || is_float($value)) {
+            return $value === 0;
+        }
+        if (is_string($value)) {
+            return $value === '';
+        }
+        return false;
     }
 
     /** 回填自增主键。 */
