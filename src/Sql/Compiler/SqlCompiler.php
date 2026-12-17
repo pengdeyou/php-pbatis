@@ -396,7 +396,9 @@ class SqlCompiler
         if ($update->sets === []) {
             throw new PbatisException('UPDATE 至少需要一个 SET 子句');
         }
-        $this->require_dml_guard($update->where, 'UPDATE', $update->table->getName());
+        if (!$update->allowFullTable) {
+            $this->require_dml_guard($update->where, 'UPDATE', $update->table->getName());
+        }
         $sql = 'UPDATE ' . $this->dialect->quoteIdentifier($update->table->getName()) . ' SET ';
         $sets = [];
         foreach ($update->sets as $column => $value) {
@@ -418,7 +420,9 @@ class SqlCompiler
 
     private function compile_delete(Delete $delete): string
     {
-        $this->require_dml_guard($delete->where, 'DELETE', $delete->table->getName());
+        if (!$delete->allowFullTable) {
+            $this->require_dml_guard($delete->where, 'DELETE', $delete->table->getName());
+        }
         $sql = 'DELETE FROM ' . $this->dialect->quoteIdentifier($delete->table->getName());
         if ($delete->where !== null && !$delete->where->isEmpty()) {
             $sql .= ' WHERE ' . $this->compile_clause_list($delete->where);

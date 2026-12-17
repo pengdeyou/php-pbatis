@@ -14,6 +14,14 @@ class Update implements SqlElement
 
     public ?ClauseList $where = null;
 
+    /**
+     * 是否允许「无 WHERE 的全表操作」。
+     *
+     * <p>默认 false —— 编译器会阻止无 WHERE 的 UPDATE / DELETE。
+     * 分片会话在**显式广播**到全部分片时会置为 true（有意的全分片操作）。</p>
+     */
+    public bool $allowFullTable = false;
+
     /** @var SqlElement[] */
     public array $returning = [];
 

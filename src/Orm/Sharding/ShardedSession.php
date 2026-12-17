@@ -15,6 +15,7 @@ use Pbatis\Sql\BindParameter;
 use Pbatis\Sql\ClauseList;
 use Pbatis\Sql\ColumnRef;
 use Pbatis\Sql\Delete;
+use Pbatis\Sql\FunctionCall;
 use Pbatis\Sql\Insert;
 use Pbatis\Sql\Literal;
 use Pbatis\Sql\Select;
@@ -242,6 +243,21 @@ final class ShardedSession extends Session
         if (count($shardIds) === 1 && $this->pinnedShard === $shardIds[0]) {
             return parent::executeRead($statement);
         }
+        // 聚合计数：跨分片求和（各分片返回一行计数，合并后取首行会丢数据）
+        if ($this->is_count_select($statement)) {
+            $total = 0;
+            $columnNames = [];
+            foreach ($shardIds as $shardId) {
+                $result = $this->shard_connection($shardId)->execute($statement);
+                if ($columnNames === []) {
+                    $columnNames = $result->getColumnNames();
+                }
+                $value = $result->scalar();
+                $total += $value === null ? 0 : (int) $value;
+            }
+            return new Result($columnNames, [[$total]], $total);
+        }
+
         $rows = [];
         $columnNames = [];
         foreach ($shardIds as $shardId) {
@@ -256,6 +272,16 @@ final class ShardedSession extends Session
         return new Result($columnNames, $rows, count($rows));
     }
 
+    /** 是否是 COUNT 聚合查询（跨分片需要求和而不是拼接行）。 */
+    private function is_count_select(Select $select): bool
+    {
+        if (count($select->columns) !== 1) {
+            return false;
+        }
+        $column = $select->columns[0];
+        return $column instanceof FunctionCall && strtoupper($column->name) === 'COUNT';
+    }
+
     /** 写语句：按分片键路由；没有分片键条件时作用于全部分片。 */
     public function execute(SqlElement $statement): Result
     {
@@ -263,10 +289,35 @@ final class ShardedSession extends Session
             return parent::execute($statement);
         }
         $affected = 0;
-        foreach ($this->shards_for_statement($statement) as $shardId) {
+        $shardIds = $this->shards_for_statement($statement);
+        if (count($shardIds) > 1) {
+            // 广播到全部分片是**有意的全表操作**，放行编译器的 DML 护栏
+            $statement = $this->allow_full_table($statement);
+        }
+        foreach ($shardIds as $shardId) {
             $affected += $this->shard_connection($shardId)->execute($statement)->rowCount();
         }
         return new Result([], [], $affected);
+    }
+
+    /**
+     * 标记语句允许「无 WHERE 的全表操作」（分片广播专用）。
+     *
+     * <p>复制一份再标记，避免污染调用方持有的语句对象。</p>
+     */
+    private function allow_full_table(SqlElement $statement): SqlElement
+    {
+        if ($statement instanceof Update) {
+            $copy = clone $statement;
+            $copy->allowFullTable = true;
+            return $copy;
+        }
+        if ($statement instanceof Delete) {
+            $copy = clone $statement;
+            $copy->allowFullTable = true;
+            return $copy;
+        }
+        return $statement;
     }
 
     /** 关闭会话时一并关闭分片连接。 */
