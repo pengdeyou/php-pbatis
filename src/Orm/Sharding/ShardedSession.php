@@ -258,10 +258,20 @@ final class ShardedSession extends Session
             return new Result($columnNames, [[$total]], $total);
         }
 
+        // 分页必须在**合并后**统一做：分片内各自 LIMIT 会切错数据
+        $limit = $statement->limit;
+        $offset = $statement->offset ?? 0;
+        $exec = $statement;
+        if ($limit !== null || $statement->offset !== null) {
+            $exec = clone $statement;
+            $exec->limit = null;
+            $exec->offset = null;
+        }
+
         $rows = [];
         $columnNames = [];
         foreach ($shardIds as $shardId) {
-            $result = $this->shard_connection($shardId)->execute($statement);
+            $result = $this->shard_connection($shardId)->execute($exec);
             if ($columnNames === []) {
                 $columnNames = $result->getColumnNames();
             }
@@ -270,6 +280,9 @@ final class ShardedSession extends Session
             }
         }
         $rows = $this->sort_merged_rows($rows, $statement);
+        if ($limit !== null) {
+            $rows = array_slice($rows, max(0, $offset), $limit);
+        }
         return new Result($columnNames, $rows, count($rows));
     }
 

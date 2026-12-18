@@ -292,4 +292,29 @@ class BehaviorTest extends TestCase
         $reader->close();
     }
 
+
+    // ---------- B37 跨分片分页 ----------
+
+    public function testBehavior_B37_GlobalPageAcrossShards(): void
+    {
+        $factory = $this->factory();
+        $factory->createAll();
+
+        $session = $factory->openSession();
+        foreach ([[1, 'a'], [2, 'b'], [3, 'c'], [4, 'd'], [5, 'e']] as [$uid, $name]) {
+            $order = $this->order($uid, 1.0);
+            $order->name = $name;
+            $session->add($order);
+        }
+        $session->commit();
+        $session->close();
+
+        $reader = $factory->openSession();
+        // 分页必须在合并后统一做：分片内各自 LIMIT 会切错数据
+        $rows = $reader->query(BehaviorShardOrder::class)->orderBy('name')->limit(2)->offset(1)->all();
+        $names = array_map(static fn (BehaviorShardOrder $o): ?string => $o->name, $rows);
+        $this->assertSame(['b', 'c'], $names, 'B37 跨分片分页应基于合并后的有序结果');
+        $reader->close();
+    }
+
 }
