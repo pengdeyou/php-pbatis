@@ -123,7 +123,7 @@ class MetadataRegistry
         $updatedAtColumn = null;
         $tenantColumn = null;
 
-        foreach ($reflection->getProperties() as $property) {
+        foreach ($this->collectProperties($reflection) as $property) {
             $name = $property->getName();
             if ($property->isStatic()) {
                 continue;
@@ -340,6 +340,43 @@ class MetadataRegistry
     }
 
     /** 推断列类型。 */
+    /**
+     * 收集实体的全部属性（含**父类 private 属性**）。
+     *
+     * PHP 的 ReflectionClass::getProperties() 只返回「当前类 + 继承来的 public/protected」，
+     * **父类的 private 属性不会返回**，导致继承场景下父类字段被静默丢弃
+     * （与 Java 的 ReflectionKit.getFieldList 语义不一致）。
+     *
+     * 这里沿父类链补齐 private 属性；同名属性以「子类优先」为准。
+     *
+     * @return array<int, \ReflectionProperty>
+     */
+    private function collectProperties(\ReflectionClass $reflection): array
+    {
+        $properties = [];
+        foreach ($reflection->getProperties() as $property) {
+            $properties[$property->getName()] = $property;
+        }
+
+        $parent = $reflection->getParentClass();
+        while ($parent !== false) {
+            foreach ($parent->getProperties() as $property) {
+                $name = $property->getName();
+                if (isset($properties[$name])) {
+                    // 子类（或更近的父类）已有同名属性 → 跳过
+                    continue;
+                }
+                if (!$property->isPrivate() || $property->isStatic()) {
+                    continue;
+                }
+                $properties[$name] = $property;
+            }
+            $parent = $parent->getParentClass();
+        }
+
+        return array_values($properties);
+    }
+
     private function resolve_type(
         Column $attribute,
         \ReflectionProperty $property,

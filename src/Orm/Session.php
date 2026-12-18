@@ -181,7 +181,10 @@ class Session
     /** 设置子对象上的反向关联（已存在则不覆盖）。 */
     private function set_back_reference(object $child, string $property, object $owner): void
     {
-        $reflection = new \ReflectionProperty($child, $property);
+        $reflection = PropertyAccessor::property($child, $property);
+        if ($reflection === null) {
+            return;
+        }
         if ($reflection->isInitialized($child) && $reflection->getValue($child) !== null) {
             return;
         }
@@ -191,8 +194,8 @@ class Session
     /** 读取关系当前值（未加载时返回 null / 空数组）。 */
     private function relationship_value(object $entity, RelationshipMetadata $relationship): mixed
     {
-        $reflection = new \ReflectionProperty($entity, $relationship->property);
-        if (!$reflection->isInitialized($entity)) {
+        $reflection = PropertyAccessor::property($entity, $relationship->property);
+        if ($reflection === null || !$reflection->isInitialized($entity)) {
             return null;
         }
         return $reflection->getValue($entity);
@@ -1288,7 +1291,7 @@ class Session
     /** 审计字段的写入值：属性声明为 DateTimeInterface 时写对象，否则写格式化字符串。 */
     private function audit_value(object $entity, string $property, \DateTimeImmutable $now): mixed
     {
-        $type = (new \ReflectionProperty($entity, $property))->getType();
+        $type = PropertyAccessor::property($entity, $property)?->getType();
         if ($type instanceof \ReflectionNamedType
             && !$type->isBuiltin()
             && is_a($type->getName(), \DateTimeInterface::class, true)
@@ -1818,7 +1821,7 @@ class Session
         if ($value === null || !is_string($value)) {
             return $value;
         }
-        $type = (new \ReflectionProperty($entity, $column->property))->getType();
+        $type = PropertyAccessor::property($entity, $column->property)?->getType();
         if ($type instanceof \ReflectionNamedType
             && !$type->isBuiltin()
             && is_a($type->getName(), \DateTimeInterface::class, true)
@@ -1841,8 +1844,8 @@ class Session
 
     public function propertyValue(object $entity, string $property): mixed
     {
-        $reflection = new \ReflectionProperty($entity, $property);
-        if (!$reflection->isInitialized($entity)) {
+        $reflection = PropertyAccessor::property($entity, $property);
+        if ($reflection === null || !$reflection->isInitialized($entity)) {
             return null;
         }
         return $reflection->getValue($entity);
@@ -1857,7 +1860,10 @@ class Session
 
     public function setPropertyValue(object $entity, string $property, mixed $value): void
     {
-        $reflection = new \ReflectionProperty($entity, $property);
+        $reflection = PropertyAccessor::property($entity, $property);
+        if ($reflection === null) {
+            throw new \ReflectionException(sprintf('Property %s::$%s does not exist', $entity::class, $property));
+        }
         if ($value !== null && is_string($value)) {
             $type = $reflection->getType();
             if ($type instanceof \ReflectionNamedType

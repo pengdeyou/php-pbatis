@@ -138,8 +138,8 @@ abstract class Model implements \JsonSerializable
             if (!property_exists($this, $property)) {
                 continue;
             }
-            $reflection = new \ReflectionProperty(static::class, $property);
-            $out[$column->column] = $reflection->isInitialized($this)
+            $reflection = PropertyAccessor::property($this, $property);
+            $out[$column->column] = $reflection !== null && $reflection->isInitialized($this)
                 ? $reflection->getValue($this)
                 : null;
         }
