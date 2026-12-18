@@ -269,7 +269,51 @@ final class ShardedSession extends Session
                 $rows[] = $row;
             }
         }
+        $rows = $this->sort_merged_rows($rows, $statement);
         return new Result($columnNames, $rows, count($rows));
+    }
+
+    /**
+     * 跨分片合并后做**全局排序**。
+     *
+     * <p>分片内各自 ORDER BY 不构成全局有序，合并后必须再排一次。
+     * 目前支持单列排序（列引用）；表达式排序保持分片内顺序。</p>
+     */
+    private function sort_merged_rows(array $rows, Select $select): array
+    {
+        if ($rows === [] || $select->orderBy === []) {
+            return $rows;
+        }
+        $element = $select->orderBy[0];
+        $expression = $element->expression;
+        if (!$expression instanceof ColumnRef) {
+            return $rows;
+        }
+        $column = $expression->getName();
+        $ascending = $element->ascending;
+        usort($rows, static function (array $a, array $b) use ($column, $ascending): int {
+            $cmp = self::compare_values($a[$column] ?? null, $b[$column] ?? null);
+            return $ascending ? $cmp : -$cmp;
+        });
+        return $rows;
+    }
+
+    /** 比较两个值：数值按大小，其余按字符串字典序。 */
+    private static function compare_values(mixed $a, mixed $b): int
+    {
+        if ($a === null && $b === null) {
+            return 0;
+        }
+        if ($a === null) {
+            return -1;
+        }
+        if ($b === null) {
+            return 1;
+        }
+        if (is_numeric($a) && is_numeric($b)) {
+            return $a <=> $b;
+        }
+        return strcmp((string) $a, (string) $b);
     }
 
     /** 是否是 COUNT 聚合查询（跨分片需要求和而不是拼接行）。 */

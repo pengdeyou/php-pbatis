@@ -34,6 +34,9 @@ class BehaviorShardOrder extends Model
 
     #[Column('amount')]
     public ?float $amount = null;
+
+    #[Column('name', length: 50)]
+    public ?string $name = null;
 }
 
 /** 跨语言行为一致性测试（分片部分）。 */
@@ -263,4 +266,30 @@ class BehaviorTest extends TestCase
             $this->assertSame($expected, $this->rowCount($i), 'B35 删除后各分片行数');
         }
     }
+
+    // ---------- B36 跨分片全局排序 ----------
+
+    public function testBehavior_B36_GlobalOrderAcrossShards(): void
+    {
+        $factory = $this->factory();
+        $factory->createAll();
+
+        // 故意乱序插入，数据分散在多个分片
+        $session = $factory->openSession();
+        foreach ([[3, 'c'], [1, 'a'], [4, 'd'], [2, 'b']] as [$uid, $name]) {
+            $order = $this->order($uid, 1.0);
+            $order->name = $name;
+            $session->add($order);
+        }
+        $session->commit();
+        $session->close();
+
+        $reader = $factory->openSession();
+        $rows = $reader->query(BehaviorShardOrder::class)->orderBy('name')->all();
+        $this->assertCount(4, $rows, 'B36 应返回全部行');
+        $names = array_map(static fn (BehaviorShardOrder $o): ?string => $o->name, $rows);
+        $this->assertSame(['a', 'b', 'c', 'd'], $names, 'B36 合并后必须全局有序');
+        $reader->close();
+    }
+
 }
