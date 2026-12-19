@@ -15,6 +15,11 @@ class OracleDialect extends Dialect
         return 'oracle';
     }
 
+    public function placeholderStyle(): PlaceholderStyle
+    {
+        return PlaceholderStyle::Oracle;
+    }
+
     public function quoteIdentifier(string $name): string
     {
         return '"' . str_replace('"', '""', $name) . '"';

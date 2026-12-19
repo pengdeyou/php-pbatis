@@ -15,6 +15,11 @@ class PostgreSqlDialect extends Dialect
         return 'postgresql';
     }
 
+    public function placeholderStyle(): PlaceholderStyle
+    {
+        return PlaceholderStyle::PostgreSql;
+    }
+
     public function quoteIdentifier(string $name): string
     {
         return '"' . str_replace('"', '""', $name) . '"';

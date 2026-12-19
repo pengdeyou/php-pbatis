@@ -20,6 +20,26 @@ abstract class Dialect
     /** 标识符加引号。 */
     abstract public function quoteIdentifier(string $name): string;
 
+    /**
+     * 占位符风格（行为规范 B24）。
+     *
+     * <p>默认 JDBC 风格（{@code ?}）；PostgreSQL / Oracle / SQL Server 覆盖为原生风格。</p>
+     */
+    public function placeholderStyle(): PlaceholderStyle
+    {
+        return PlaceholderStyle::Jdbc;
+    }
+
+    /**
+     * 渲染第 n 个占位符（从 1 开始）。
+     *
+     * @param int $index 占位符序号
+     */
+    public function renderPlaceholder(int $index): string
+    {
+        return $this->placeholderStyle()->render($index);
+    }
+
     /** 自增列追加的关键字。 */
     public function getAutoIncrementClause(): string
     {

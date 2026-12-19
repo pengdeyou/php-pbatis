@@ -7,6 +7,13 @@ namespace Pbatis\Tests;
 use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Pbatis\Dialect\Dialect;
+use Pbatis\Dialect\MssqlDialect;
+use Pbatis\Dialect\MySqlDialect;
+use Pbatis\Dialect\OracleDialect;
+use Pbatis\Dialect\PlaceholderStyle;
+use Pbatis\Dialect\PostgreSqlDialect;
+use Pbatis\Dialect\SqliteDialect;
 use Pbatis\Engine;
 use Pbatis\Schema\Column;
 use Pbatis\Schema\MetaData;
@@ -50,6 +57,17 @@ class SqlCorpusTest extends TestCase
         self::$statements = self::$corpus['statements'];
     }
 
+    /** 全部语料语句（编译层用）。 */
+    public static function allCorpusProvider(): array
+    {
+        self::loadCorpus();
+        $cases = [];
+        foreach (self::$statements as $statement) {
+            $cases[$statement['id']] = [$statement['id']];
+        }
+        return $cases;
+    }
+
     /** 可在 SQLite 上执行的语句。 */
     public static function corpusProvider(): array
     {
@@ -83,6 +101,36 @@ class SqlCorpusTest extends TestCase
 
         $this->execute($engine, $pdo, $spec);
         $this->verify($engine, $pdo, $spec);
+    }
+
+    /**
+     * 编译层：同一批语句用各方言渲染，验证参数占位符按方言原生风格转换、
+     * 方言专属语法片段齐全。
+     *
+     * <p>与 Python 侧的编译层对齐（pbatis/test/sql_corpus/test_sql_corpus.py）。</p>
+     */
+    #[DataProvider('allCorpusProvider')]
+    public function testCompilesForDialect(string $id): void
+    {
+        $spec = $this->statementById($id);
+        $dialect = $this->dialectFor($spec['dialect']);
+
+        [$sql, $values] = $this->toPositional((string) ($spec['sql'] ?? ''), $spec['params'] ?? []);
+        if (!empty($spec['expr'])) {
+            $sql = $this->buildExprSql($spec);
+        }
+        $rendered = $this->rewritePlaceholders($sql, $dialect->placeholderStyle());
+
+        $this->assertNotSame('', trim($rendered), $id . '：渲染结果为空');
+        // 方言原生风格不是 '?' 时，渲染后不应再有裸 '?'
+        if ($dialect->placeholderStyle() !== PlaceholderStyle::Jdbc) {
+            $this->assertStringNotContainsString('?', $rendered, $id . '：方言未替换占位符');
+        }
+        foreach ($spec['expect_contains'] ?? [] as $fragment) {
+            // 语料里的 '%s' 表示「该方言的原生占位符」
+            $want = $fragment === '%s' ? $dialect->renderPlaceholder(1) : $fragment;
+            $this->assertStringContainsString($want, $rendered, $id . '：渲染结果缺少片段 ' . $want);
+        }
     }
 
     // ---------- 执行 ----------
@@ -305,6 +353,53 @@ class SqlCorpusTest extends TestCase
     }
 
     // ---------- 断言 ----------
+
+    /** 语料方言名 → 方言实现。 */
+    private function dialectFor(string $name): Dialect
+    {
+        return match ($name) {
+            'mysql' => new MySqlDialect(),
+            'postgresql' => new PostgreSqlDialect(),
+            'oracle' => new OracleDialect(),
+            'mssql' => new MssqlDialect(),
+            default => new SqliteDialect(),
+        };
+    }
+
+    /** 用表达式 API 构造语句的 SQL（IN 列表展开）。 */
+    private function buildExprSql(array $spec): string
+    {
+        $expr = $spec['expr'];
+        $table = new Table(
+            $expr['table'],
+            new MetaData(),
+            Column::make($expr['column'], new IntegerType())
+        );
+        $ref = $table[$expr['column']];
+        $values = (array) ($spec['params'][$expr['param']] ?? []);
+        $statement = select($ref)->selectFrom($table)->where($ref->in($values));
+        $engine = new Engine('sqlite:///:memory:');
+        return $engine->getCompiler()->compile($statement)->sql;
+    }
+
+    /** 把 ? 换成方言的原生占位符（编号从 1 开始）。 */
+    private function rewritePlaceholders(string $sql, PlaceholderStyle $style): string
+    {
+        if ($style === PlaceholderStyle::Jdbc) {
+            return $sql;
+        }
+        $out = '';
+        $index = 1;
+        $length = strlen($sql);
+        for ($i = 0; $i < $length; $i++) {
+            if ($sql[$i] === '?') {
+                $out .= $style->render($index++);
+                continue;
+            }
+            $out .= $sql[$i];
+        }
+        return $out;
+    }
 
     /** 语句标识（verify 子句没有 id）。 */
     private function label(array $spec): string

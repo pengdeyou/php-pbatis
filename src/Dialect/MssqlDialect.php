@@ -15,6 +15,11 @@ class MssqlDialect extends Dialect
         return 'mssql';
     }
 
+    public function placeholderStyle(): PlaceholderStyle
+    {
+        return PlaceholderStyle::Mssql;
+    }
+
     public function quoteIdentifier(string $name): string
     {
         return '[' . str_replace(']', ']]', $name) . ']';
