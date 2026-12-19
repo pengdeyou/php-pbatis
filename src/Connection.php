@@ -122,13 +122,34 @@ class Connection
     private function build_result(\PDOStatement $statement): Result
     {
         if ($statement->columnCount() > 0) {
-            $rows = $statement->fetchAll(\PDO::FETCH_ASSOC);
+            // FETCH_BOTH：一次取回「按名」+「按位置」两种索引
+            // （同名列如 SELECT u.id, o.id 按名取值只会保留最后一个）
+            // 位置键是 0..列数-1；其余键是列名（列名是数字串时 PHP 会转成 int，
+            // 用「小于列数」区分位置键与数字列名）
+            $columnCount = $statement->columnCount();
+            $raw = $statement->fetchAll(\PDO::FETCH_BOTH);
+            $rows = [];
+            $numeric = [];
+            foreach ($raw as $row) {
+                $assoc = [];
+                $positional = [];
+                foreach ($row as $key => $value) {
+                    if (is_int($key) && $key >= 0 && $key < $columnCount) {
+                        $positional[$key] = $value;
+                        continue;
+                    }
+                    $assoc[$key] = $value;
+                }
+                ksort($positional);
+                $rows[] = $assoc;
+                $numeric[] = array_values($positional);
+            }
             $names = array_keys($rows[0] ?? []);
             if ($names === []) {
                 $meta = $statement->getColumnMeta(0);
                 $names = $meta === false ? [] : [$meta['name'] ?? ''];
             }
-            return new Result($names, $rows, count($rows), $this->lastInsertId());
+            return new Result($names, $rows, count($rows), $this->lastInsertId(), $numeric);
         }
         return new Result([], [], $statement->rowCount(), $this->lastInsertId());
     }

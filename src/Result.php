@@ -11,12 +11,19 @@ namespace Pbatis;
  */
 class Result
 {
-    /** @param string[] $columnNames 列名 */
+    /**
+     * @param string[] $columnNames 列名
+     * @param array $rows 全部行（关联数组，按列名索引）
+     * @param int $rowCount 行数
+     * @param mixed $lastInsertId 最后生成的主键
+     * @param array|null $numericRows 全部行（**按位置**索引；同名列不会互相覆盖）
+     */
     public function __construct(
         private array $columnNames = [],
         private array $rows = [],
         private int $rowCount = 0,
         private mixed $lastInsertId = null,
+        private ?array $numericRows = null,
     ) {
     }
 
@@ -30,6 +37,23 @@ class Result
     public function all(): array
     {
         return $this->rows;
+    }
+
+    /**
+     * 全部行（**按位置**索引）。
+     *
+     * <p>与 {@see all()} 的区别：结果集里有同名列（如 {@code SELECT u.id, o.id}）时，
+     * 按名取值只会保留最后一个，这里按位置返回，列数与结果集一致。</p>
+     */
+    public function allNumeric(): array
+    {
+        if ($this->numericRows !== null) {
+            return $this->numericRows;
+        }
+        return array_map(
+            static fn (array $row): array => array_values($row),
+            $this->rows
+        );
     }
 
     /** 全部行（行对象，支持属性访问）。 */
