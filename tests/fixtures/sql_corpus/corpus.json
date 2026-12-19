@@ -1,0 +1,1686 @@
+{
+  "version": "1.0",
+  "name": "PyBatis 跨方言 SQL 语句集",
+  "description": "覆盖各种 SQL 写法的可执行语料。执行层在 SQLite 上跑通并断言结果；编译层用各方言渲染同一批语句，验证参数样式与语法渲染。",
+  "schema": [
+    "CREATE TABLE t_dept (\n    id          INTEGER PRIMARY KEY,\n    name        TEXT    NOT NULL,\n    region      TEXT\n)",
+    "CREATE TABLE t_user (\n    id          INTEGER PRIMARY KEY AUTOINCREMENT,\n    name        TEXT    NOT NULL,\n    email       TEXT    UNIQUE,\n    age         INTEGER,\n    dept_id     INTEGER REFERENCES t_dept (id),\n    balance     NUMERIC DEFAULT 0,\n    is_active   INTEGER NOT NULL DEFAULT 1,\n    created_at  TEXT    DEFAULT CURRENT_TIMESTAMP\n)",
+    "CREATE TABLE t_order (\n    id          INTEGER PRIMARY KEY,\n    user_id     INTEGER NOT NULL REFERENCES t_user (id),\n    amount      NUMERIC NOT NULL,\n    status      TEXT    NOT NULL,\n    remark      TEXT\n)",
+    "CREATE TABLE t_order_item (\n    id          INTEGER PRIMARY KEY,\n    order_id    INTEGER NOT NULL REFERENCES t_order (id),\n    product     TEXT    NOT NULL,\n    qty         INTEGER NOT NULL,\n    price       NUMERIC NOT NULL\n)",
+    "CREATE TABLE t_event (\n    id          INTEGER PRIMARY KEY AUTOINCREMENT,\n    name        TEXT    NOT NULL,\n    payload     TEXT,\n    ts          TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+  ],
+  "seeds": [
+    {
+      "id": "s_dept",
+      "sql": "INSERT INTO t_dept (id, name, region) VALUES (1, '研发', '华南')"
+    },
+    {
+      "id": "s_dept2",
+      "sql": "INSERT INTO t_dept (id, name, region) VALUES (2, '销售', '华北')"
+    },
+    {
+      "id": "s_dept3",
+      "sql": "INSERT INTO t_dept (id, name, region) VALUES (3, '运营', NULL)"
+    },
+    {
+      "id": "s_user1",
+      "sql": "INSERT INTO t_user (id, name, email, age, dept_id, balance, is_active) VALUES (1, '张三', 'zhang@example.com', 30, 1, 100.5, 1)"
+    },
+    {
+      "id": "s_user2",
+      "sql": "INSERT INTO t_user (id, name, email, age, dept_id, balance, is_active) VALUES (2, '李四', 'li@example.com', 25, 1, 200.0, 1)"
+    },
+    {
+      "id": "s_user3",
+      "sql": "INSERT INTO t_user (id, name, email, age, dept_id, balance, is_active) VALUES (3, '王五', NULL, 35, 2, 0, 0)"
+    },
+    {
+      "id": "s_user4",
+      "sql": "INSERT INTO t_user (id, name, email, age, dept_id, balance, is_active) VALUES (4, '赵六', 'zhao@example.com', NULL, 2, 50.0, 1)"
+    },
+    {
+      "id": "s_user5",
+      "sql": "INSERT INTO t_user (id, name, email, age, dept_id, balance, is_active) VALUES (5, '孙七', 'sun@example.com', 41, 3, 10.0, 1)"
+    },
+    {
+      "id": "s_order1",
+      "sql": "INSERT INTO t_order (id, user_id, amount, status, remark) VALUES (1, 1, 99.9, 'PAID', '首单')"
+    },
+    {
+      "id": "s_order2",
+      "sql": "INSERT INTO t_order (id, user_id, amount, status, remark) VALUES (2, 1, 200.0, 'NEW', NULL)"
+    },
+    {
+      "id": "s_order3",
+      "sql": "INSERT INTO t_order (id, user_id, amount, status, remark) VALUES (3, 2, 50.5, 'PAID', NULL)"
+    },
+    {
+      "id": "s_order4",
+      "sql": "INSERT INTO t_order (id, user_id, amount, status, remark) VALUES (4, 3, 300.0, 'CANCEL', NULL)"
+    },
+    {
+      "id": "s_order5",
+      "sql": "INSERT INTO t_order (id, user_id, amount, status, remark) VALUES (5, 3, 15.5, 'NEW', '小额')"
+    },
+    {
+      "id": "s_item1",
+      "sql": "INSERT INTO t_order_item (id, order_id, product, qty, price) VALUES (1, 1, '键盘', 1, 99.9)"
+    },
+    {
+      "id": "s_item2",
+      "sql": "INSERT INTO t_order_item (id, order_id, product, qty, price) VALUES (2, 1, '鼠标', 2, 40.0)"
+    },
+    {
+      "id": "s_item3",
+      "sql": "INSERT INTO t_order_item (id, order_id, product, qty, price) VALUES (3, 3, '显示器', 1, 50.5)"
+    },
+    {
+      "id": "s_item4",
+      "sql": "INSERT INTO t_order_item (id, order_id, product, qty, price) VALUES (4, 5, '数据线', 3, 5.17)"
+    }
+  ],
+  "statements": [
+    {
+      "id": "select_projection",
+      "category": "select",
+      "title": "基本投影：只取部分列",
+      "dialect": "portable",
+      "sql": "SELECT id, name FROM t_user ORDER BY id",
+      "exec": "rows",
+      "expect": {
+        "rows": [
+          [1, "张三"],
+          [2, "李四"],
+          [3, "王五"],
+          [4, "赵六"],
+          [5, "孙七"]
+        ]
+      }
+    },
+    {
+      "id": "select_star",
+      "category": "select",
+      "title": "SELECT * 返回全部列",
+      "dialect": "portable",
+      "sql": "SELECT * FROM t_dept ORDER BY id",
+      "exec": "rows",
+      "expect": {
+        "rowcount": 3,
+        "rows": [
+          [1, "研发", "华南"],
+          [2, "销售", "华北"],
+          [3, "运营", null]
+        ]
+      }
+    },
+    {
+      "id": "select_column_alias",
+      "category": "select",
+      "title": "列别名 AS",
+      "dialect": "portable",
+      "sql": "SELECT name AS user_name, age AS years FROM t_user WHERE id = :id",
+      "params": {"id": 1},
+      "exec": "rows",
+      "expect": {"rows": [["张三", 30]]}
+    },
+    {
+      "id": "select_table_alias",
+      "category": "select",
+      "title": "表别名",
+      "dialect": "portable",
+      "sql": "SELECT u.id, u.name, d.name AS dept FROM t_user u JOIN t_dept d ON d.id = u.dept_id WHERE u.id = 1",
+      "exec": "rows",
+      "expect": {"rows": [[1, "张三", "研发"]]}
+    },
+    {
+      "id": "select_distinct",
+      "category": "select",
+      "title": "DISTINCT 去重",
+      "dialect": "portable",
+      "sql": "SELECT DISTINCT dept_id FROM t_user ORDER BY dept_id",
+      "exec": "rows",
+      "expect": {"rows": [[1], [2], [3]]}
+    },
+    {
+      "id": "select_where_eq",
+      "category": "where",
+      "title": "WHERE 等值",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE id = 3",
+      "exec": "rows",
+      "expect": {"rows": [[3]]}
+    },
+    {
+      "id": "select_where_ne",
+      "category": "where",
+      "title": "WHERE 不等",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE dept_id <> 1 ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[3], [4], [5]]}
+    },
+    {
+      "id": "select_where_gt",
+      "category": "where",
+      "title": "WHERE 大于",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE age > 35 ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[5]]}
+    },
+    {
+      "id": "select_where_ge",
+      "category": "where",
+      "title": "WHERE 大于等于",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE age >= 35 ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[3], [5]]}
+    },
+    {
+      "id": "select_where_lt",
+      "category": "where",
+      "title": "WHERE 小于",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE age < 26 ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[2]]}
+    },
+    {
+      "id": "select_where_le",
+      "category": "where",
+      "title": "WHERE 小于等于",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE age <= 30 ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1], [2]]}
+    },
+    {
+      "id": "select_where_like_prefix",
+      "category": "where",
+      "title": "LIKE 前缀匹配",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE name LIKE '张%' ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1]]}
+    },
+    {
+      "id": "select_where_like_contains",
+      "category": "where",
+      "title": "LIKE 包含匹配",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE name LIKE '%六%' ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[4]]}
+    },
+    {
+      "id": "select_where_not_like",
+      "category": "where",
+      "title": "NOT LIKE",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE name NOT LIKE '张%' ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[2], [3], [4], [5]]}
+    },
+    {
+      "id": "select_where_like_escape",
+      "category": "where",
+      "title": "LIKE 转义 ESCAPE",
+      "dialect": "portable",
+      "sql": "SELECT 'a_b' LIKE 'a\\_b' ESCAPE '\\'",
+      "exec": "scalar",
+      "expect": {"value": 1}
+    },
+    {
+      "id": "select_where_in_literal",
+      "category": "where",
+      "title": "IN 字面量列表",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE id IN (1, 3, 5) ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1], [3], [5]]}
+    },
+    {
+      "id": "select_where_in_params",
+      "category": "where",
+      "title": "IN 多参数",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE id IN (:id1, :id2) ORDER BY id",
+      "params": {"id1": 1, "id2": 2},
+      "exec": "rows",
+      "expect": {"rows": [[1], [2]]}
+    },
+    {
+      "id": "select_where_not_in",
+      "category": "where",
+      "title": "NOT IN",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE dept_id NOT IN (1) ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[3], [4], [5]]}
+    },
+    {
+      "id": "select_where_between",
+      "category": "where",
+      "title": "BETWEEN ... AND",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE age BETWEEN 25 AND 35 ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1], [2], [3]]}
+    },
+    {
+      "id": "select_where_is_null",
+      "category": "where",
+      "title": "IS NULL",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE email IS NULL ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[3]]}
+    },
+    {
+      "id": "select_where_is_not_null",
+      "category": "where",
+      "title": "IS NOT NULL",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE email IS NOT NULL ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1], [2], [4], [5]]}
+    },
+    {
+      "id": "select_where_and",
+      "category": "where",
+      "title": "AND 组合",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE dept_id = 1 AND age > 26 ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1]]}
+    },
+    {
+      "id": "select_where_or",
+      "category": "where",
+      "title": "OR 组合",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE id = 1 OR id = 3 ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1], [3]]}
+    },
+    {
+      "id": "select_where_not",
+      "category": "where",
+      "title": "NOT 取反",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE NOT (dept_id = 1) ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[3], [4], [5]]}
+    },
+    {
+      "id": "select_where_precedence",
+      "category": "where",
+      "title": "AND 优先级高于 OR",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE dept_id = 1 OR dept_id = 2 AND age > 30 ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1], [2], [3]]}
+    },
+    {
+      "id": "select_where_parens",
+      "category": "where",
+      "title": "括号改变优先级",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE (dept_id = 1 OR dept_id = 2) AND age > 30 ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[3]]}
+    },
+    {
+      "id": "select_order_by_asc",
+      "category": "order",
+      "title": "ORDER BY 升序（NULL 排最前）",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user ORDER BY age",
+      "exec": "rows",
+      "expect": {"rows": [[4], [2], [1], [3], [5]]}
+    },
+    {
+      "id": "select_order_by_desc",
+      "category": "order",
+      "title": "ORDER BY 降序（NULL 排最后）",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user ORDER BY age DESC",
+      "exec": "rows",
+      "expect": {"rows": [[5], [3], [1], [2], [4]]}
+    },
+    {
+      "id": "select_order_by_multi",
+      "category": "order",
+      "title": "ORDER BY 多列混合方向",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user ORDER BY dept_id ASC, age DESC",
+      "exec": "rows",
+      "expect": {"rows": [[1], [2], [3], [4], [5]]}
+    },
+    {
+      "id": "select_order_by_nulls_first",
+      "category": "order",
+      "title": "ORDER BY NULLS FIRST",
+      "dialect": "sqlite",
+      "sql": "SELECT id FROM t_user ORDER BY age DESC NULLS FIRST",
+      "exec": "rows",
+      "expect": {"rows": [[4], [5], [3], [1], [2]]}
+    },
+    {
+      "id": "select_order_by_alias",
+      "category": "order",
+      "title": "ORDER BY 使用输出别名",
+      "dialect": "portable",
+      "sql": "SELECT name, age FROM t_user ORDER BY age DESC LIMIT 1",
+      "exec": "rows",
+      "expect": {"rows": [["孙七", 41]]}
+    },
+    {
+      "id": "select_limit",
+      "category": "paging",
+      "title": "LIMIT 取前 N 行",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user ORDER BY id LIMIT 3",
+      "exec": "rows",
+      "expect": {"rows": [[1], [2], [3]]}
+    },
+    {
+      "id": "select_limit_offset",
+      "category": "paging",
+      "title": "LIMIT + OFFSET 翻页",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user ORDER BY id LIMIT 2 OFFSET 2",
+      "exec": "rows",
+      "expect": {"rows": [[3], [4]]}
+    },
+    {
+      "id": "select_limit_offset_last_page",
+      "category": "paging",
+      "title": "OFFSET 越界返回空集",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user ORDER BY id LIMIT 10 OFFSET 99",
+      "exec": "rows",
+      "expect": {"rowcount": 0, "rows": []}
+    },
+    {
+      "id": "agg_count_star",
+      "category": "aggregate",
+      "title": "COUNT(*) 统计总行数",
+      "dialect": "portable",
+      "sql": "SELECT COUNT(*) FROM t_user",
+      "exec": "scalar",
+      "expect": {"value": 5}
+    },
+    {
+      "id": "agg_count_column",
+      "category": "aggregate",
+      "title": "COUNT(列) 忽略 NULL",
+      "dialect": "portable",
+      "sql": "SELECT COUNT(email) FROM t_user",
+      "exec": "scalar",
+      "expect": {"value": 4}
+    },
+    {
+      "id": "agg_count_distinct",
+      "category": "aggregate",
+      "title": "COUNT(DISTINCT 列)",
+      "dialect": "portable",
+      "sql": "SELECT COUNT(DISTINCT dept_id) FROM t_user",
+      "exec": "scalar",
+      "expect": {"value": 3}
+    },
+    {
+      "id": "agg_sum",
+      "category": "aggregate",
+      "title": "SUM 求和",
+      "dialect": "portable",
+      "sql": "SELECT SUM(amount) FROM t_order",
+      "exec": "scalar",
+      "expect": {"value": 665.9}
+    },
+    {
+      "id": "agg_avg",
+      "category": "aggregate",
+      "title": "AVG 求平均",
+      "dialect": "portable",
+      "sql": "SELECT AVG(amount) FROM t_order",
+      "exec": "scalar",
+      "expect": {"value": 133.18}
+    },
+    {
+      "id": "agg_min_max",
+      "category": "aggregate",
+      "title": "MIN / MAX 同时取",
+      "dialect": "portable",
+      "sql": "SELECT MIN(amount), MAX(amount) FROM t_order",
+      "exec": "rows",
+      "expect": {"rows": [[15.5, 300.0]]}
+    },
+    {
+      "id": "agg_group_concat",
+      "category": "aggregate",
+      "title": "GROUP_CONCAT 拼接字符串",
+      "dialect": "portable",
+      "sql": "SELECT GROUP_CONCAT(name, ',') FROM t_dept",
+      "exec": "scalar",
+      "expect": {"value": "研发,销售,运营"}
+    },
+    {
+      "id": "agg_group_by",
+      "category": "aggregate",
+      "title": "GROUP BY 分组统计",
+      "dialect": "portable",
+      "sql": "SELECT dept_id, COUNT(*) AS cnt FROM t_user GROUP BY dept_id ORDER BY dept_id",
+      "exec": "rows",
+      "expect": {"rows": [[1, 2], [2, 2], [3, 1]]}
+    },
+    {
+      "id": "agg_having",
+      "category": "aggregate",
+      "title": "HAVING 过滤分组",
+      "dialect": "portable",
+      "sql": "SELECT dept_id, COUNT(*) AS cnt FROM t_user GROUP BY dept_id HAVING COUNT(*) > 1 ORDER BY dept_id",
+      "exec": "rows",
+      "expect": {"rows": [[1, 2], [2, 2]]}
+    },
+    {
+      "id": "agg_having_sum",
+      "category": "aggregate",
+      "title": "HAVING + 聚合函数",
+      "dialect": "portable",
+      "sql": "SELECT user_id, SUM(amount) AS total FROM t_order GROUP BY user_id HAVING SUM(amount) >= 100 ORDER BY user_id",
+      "exec": "rows",
+      "expect": {"rows": [[1, 299.9], [3, 315.5]]}
+    },
+    {
+      "id": "agg_group_by_expression",
+      "category": "aggregate",
+      "title": "GROUP BY 表达式分组",
+      "dialect": "portable",
+      "sql": "SELECT dept_id % 2 AS parity, COUNT(*) FROM t_user GROUP BY dept_id % 2 ORDER BY parity",
+      "exec": "rows",
+      "expect": {"rows": [[0, 2], [1, 3]]}
+    },
+    {
+      "id": "agg_filter_clause",
+      "category": "aggregate",
+      "title": "聚合 FILTER 子句",
+      "dialect": "portable",
+      "sql": "SELECT COUNT(*) FILTER (WHERE amount > 100) FROM t_order",
+      "exec": "scalar",
+      "expect": {"value": 2}
+    },
+    {
+      "id": "join_inner",
+      "category": "join",
+      "title": "INNER JOIN 内连接",
+      "dialect": "portable",
+      "sql": "SELECT u.id, u.name, o.id FROM t_user u INNER JOIN t_order o ON o.user_id = u.id WHERE u.id = 1 ORDER BY o.id",
+      "exec": "rows",
+      "expect": {"rows": [[1, "张三", 1], [1, "张三", 2]]}
+    },
+    {
+      "id": "join_left",
+      "category": "join",
+      "title": "LEFT JOIN 左连接（保留左表全部）",
+      "dialect": "portable",
+      "sql": "SELECT u.id, COUNT(o.id) AS cnt FROM t_user u LEFT JOIN t_order o ON o.user_id = u.id GROUP BY u.id ORDER BY u.id",
+      "exec": "rows",
+      "expect": {"rows": [[1, 2], [2, 1], [3, 2], [4, 0], [5, 0]]}
+    },
+    {
+      "id": "join_left_anti",
+      "category": "join",
+      "title": "LEFT JOIN + IS NULL 反连接",
+      "dialect": "portable",
+      "sql": "SELECT u.id FROM t_user u LEFT JOIN t_order o ON o.user_id = u.id WHERE o.id IS NULL ORDER BY u.id",
+      "exec": "rows",
+      "expect": {"rows": [[4], [5]]}
+    },
+    {
+      "id": "join_right",
+      "category": "join",
+      "title": "RIGHT JOIN 右连接",
+      "dialect": "sqlite",
+      "sql": "SELECT u.id, o.id FROM t_user u RIGHT JOIN t_order o ON o.user_id = u.id WHERE o.id = 3",
+      "exec": "rows",
+      "expect": {"rows": [[2, 3]]}
+    },
+    {
+      "id": "join_full_outer",
+      "category": "join",
+      "title": "FULL OUTER JOIN 全外连接",
+      "dialect": "sqlite",
+      "sql": "SELECT u.id AS uid, o.id AS oid FROM t_user u FULL OUTER JOIN t_order o ON o.user_id = u.id ORDER BY uid, oid",
+      "exec": "rows",
+      "expect": {
+        "rowcount": 7,
+        "rows": [
+          [1, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [3, 5],
+          [4, null],
+          [5, null]
+        ]
+      }
+    },
+    {
+      "id": "join_cross",
+      "category": "join",
+      "title": "CROSS JOIN 笛卡尔积",
+      "dialect": "portable",
+      "sql": "SELECT COUNT(*) FROM t_dept d CROSS JOIN t_user u",
+      "exec": "scalar",
+      "expect": {"value": 15}
+    },
+    {
+      "id": "join_self",
+      "category": "join",
+      "title": "自连接",
+      "dialect": "portable",
+      "sql": "SELECT a.name, b.name FROM t_user a JOIN t_user b ON a.dept_id = b.dept_id AND a.id < b.id ORDER BY a.id, b.id",
+      "exec": "rows",
+      "expect": {"rows": [["张三", "李四"], ["王五", "赵六"]]}
+    },
+    {
+      "id": "join_three_tables",
+      "category": "join",
+      "title": "三表链式连接",
+      "dialect": "portable",
+      "sql": "SELECT u.name, d.name AS dept, i.product FROM t_user u JOIN t_dept d ON d.id = u.dept_id JOIN t_order o ON o.user_id = u.id JOIN t_order_item i ON i.order_id = o.id ORDER BY i.id",
+      "exec": "rows",
+      "expect": {
+        "rowcount": 4,
+        "rows": [
+          ["张三", "研发", "键盘"],
+          ["张三", "研发", "鼠标"],
+          ["李四", "研发", "显示器"],
+          ["王五", "销售", "数据线"]
+        ]
+      }
+    },
+    {
+      "id": "join_order_by_joined_column",
+      "category": "join",
+      "title": "按关联列排序",
+      "dialect": "portable",
+      "sql": "SELECT u.id, o.amount FROM t_user u JOIN t_order o ON o.user_id = u.id ORDER BY o.amount DESC LIMIT 2",
+      "exec": "rows",
+      "expect": {"rows": [[3, 300.0], [1, 200.0]]}
+    },
+    {
+      "id": "subquery_scalar",
+      "category": "subquery",
+      "title": "标量子查询",
+      "dialect": "portable",
+      "sql": "SELECT u.name, (SELECT SUM(o.amount) FROM t_order o WHERE o.user_id = u.id) AS total FROM t_user u WHERE u.id IN (1, 3) ORDER BY u.id",
+      "exec": "rows",
+      "expect": {"rows": [["张三", 299.9], ["王五", 315.5]]}
+    },
+    {
+      "id": "subquery_in",
+      "category": "subquery",
+      "title": "IN 子查询",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE dept_id IN (SELECT id FROM t_dept WHERE region = '华南') ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1], [2]]}
+    },
+    {
+      "id": "subquery_not_in",
+      "category": "subquery",
+      "title": "NOT IN 子查询",
+      "dialect": "portable",
+      "sql": "SELECT id FROM t_user WHERE dept_id NOT IN (SELECT id FROM t_dept WHERE region = '华南') ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[3], [4], [5]]}
+    },
+    {
+      "id": "subquery_exists",
+      "category": "subquery",
+      "title": "EXISTS 相关子查询",
+      "dialect": "portable",
+      "sql": "SELECT u.id FROM t_user u WHERE EXISTS (SELECT 1 FROM t_order o WHERE o.user_id = u.id AND o.amount > 100) ORDER BY u.id",
+      "exec": "rows",
+      "expect": {"rows": [[1], [3]]}
+    },
+    {
+      "id": "subquery_not_exists",
+      "category": "subquery",
+      "title": "NOT EXISTS 反连接写法",
+      "dialect": "portable",
+      "sql": "SELECT u.id FROM t_user u WHERE NOT EXISTS (SELECT 1 FROM t_order o WHERE o.user_id = u.id AND o.amount > 100) ORDER BY u.id",
+      "exec": "rows",
+      "expect": {"rows": [[2], [4], [5]]}
+    },
+    {
+      "id": "subquery_from",
+      "category": "subquery",
+      "title": "派生表（子查询 FROM）",
+      "dialect": "portable",
+      "sql": "SELECT x.dept_id, x.cnt FROM (SELECT dept_id, COUNT(*) AS cnt FROM t_user GROUP BY dept_id) AS x WHERE x.cnt > 1 ORDER BY x.dept_id",
+      "exec": "rows",
+      "expect": {"rows": [[1, 2], [2, 2]]}
+    },
+    {
+      "id": "subquery_correlated_max",
+      "category": "subquery",
+      "title": "相关子查询取分组最大值",
+      "dialect": "portable",
+      "sql": "SELECT u.id FROM t_user u WHERE u.age = (SELECT MAX(u2.age) FROM t_user u2 WHERE u2.dept_id = u.dept_id) ORDER BY u.id",
+      "exec": "rows",
+      "expect": {"rows": [[1], [3], [5]]}
+    },
+    {
+      "id": "cte_simple",
+      "category": "cte",
+      "title": "普通 CTE",
+      "dialect": "portable",
+      "sql": "WITH d AS (SELECT dept_id, COUNT(*) AS cnt FROM t_user GROUP BY dept_id) SELECT dept_id, cnt FROM d WHERE cnt >= 2 ORDER BY dept_id",
+      "exec": "rows",
+      "expect": {"rows": [[1, 2], [2, 2]]}
+    },
+    {
+      "id": "cte_multiple",
+      "category": "cte",
+      "title": "多个 CTE 串联",
+      "dialect": "portable",
+      "sql": "WITH a AS (SELECT id, dept_id FROM t_user WHERE age >= 30), b AS (SELECT id FROM a WHERE dept_id = 1) SELECT id FROM b ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1]]}
+    },
+    {
+      "id": "cte_recursive",
+      "category": "cte",
+      "title": "递归 CTE 生成序列",
+      "dialect": "portable",
+      "sql": "WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 5) SELECT n FROM seq",
+      "exec": "rows",
+      "expect": {"rows": [[1], [2], [3], [4], [5]]}
+    },
+    {
+      "id": "cte_recursive_join",
+      "category": "cte",
+      "title": "递归 CTE 关联汇总表",
+      "dialect": "portable",
+      "sql": "WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 3) SELECT s.n, u.name FROM seq s JOIN t_user u ON u.id = s.n ORDER BY s.n",
+      "exec": "rows",
+      "expect": {"rows": [[1, "张三"], [2, "李四"], [3, "王五"]]}
+    },
+    {
+      "id": "setop_union",
+      "category": "setop",
+      "title": "UNION 去重合并",
+      "dialect": "portable",
+      "sql": "SELECT dept_id FROM t_user WHERE id <= 2 UNION SELECT dept_id FROM t_user WHERE id >= 4 ORDER BY 1",
+      "exec": "rows",
+      "expect": {"rows": [[1], [2], [3]]}
+    },
+    {
+      "id": "setop_union_all",
+      "category": "setop",
+      "title": "UNION ALL 不去重",
+      "dialect": "portable",
+      "sql": "SELECT dept_id FROM t_user WHERE id <= 2 UNION ALL SELECT dept_id FROM t_user WHERE id >= 4 ORDER BY 1",
+      "exec": "rows",
+      "expect": {"rows": [[1], [1], [2], [3]]}
+    },
+    {
+      "id": "setop_intersect",
+      "category": "setop",
+      "title": "INTERSECT 交集",
+      "dialect": "portable",
+      "sql": "SELECT dept_id FROM t_user WHERE id <= 2 INTERSECT SELECT dept_id FROM t_user WHERE id >= 1",
+      "exec": "rows",
+      "expect": {"rows": [[1]]}
+    },
+    {
+      "id": "setop_except",
+      "category": "setop",
+      "title": "EXCEPT 差集",
+      "dialect": "portable",
+      "sql": "SELECT dept_id FROM t_user WHERE id <= 2 EXCEPT SELECT dept_id FROM t_user WHERE id >= 4 ORDER BY 1",
+      "exec": "rows",
+      "expect": {"rows": [[1]]}
+    },
+    {
+      "id": "window_row_number",
+      "category": "window",
+      "title": "ROW_NUMBER 窗口函数",
+      "dialect": "portable",
+      "sql": "SELECT id, ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY age DESC) AS rn FROM t_user ORDER BY dept_id, rn",
+      "exec": "rows",
+      "expect": {"rows": [[1, 1], [2, 2], [3, 1], [4, 2], [5, 1]]}
+    },
+    {
+      "id": "window_rank",
+      "category": "window",
+      "title": "RANK 并列跳号",
+      "dialect": "portable",
+      "sql": "SELECT id, RANK() OVER (ORDER BY dept_id) AS rk FROM t_user ORDER BY dept_id, id",
+      "exec": "rows",
+      "expect": {"rows": [[1, 1], [2, 1], [3, 3], [4, 3], [5, 5]]}
+    },
+    {
+      "id": "window_dense_rank",
+      "category": "window",
+      "title": "DENSE_RANK 连续排名",
+      "dialect": "portable",
+      "sql": "SELECT id, DENSE_RANK() OVER (ORDER BY dept_id) AS rk FROM t_user ORDER BY dept_id, id",
+      "exec": "rows",
+      "expect": {"rows": [[1, 1], [2, 1], [3, 2], [4, 2], [5, 3]]}
+    },
+    {
+      "id": "window_ntile",
+      "category": "window",
+      "title": "NTILE 分桶",
+      "dialect": "portable",
+      "sql": "SELECT id, NTILE(2) OVER (ORDER BY id) AS bucket FROM t_user ORDER BY id",
+      "exec": "rows",
+      "expect": {"rows": [[1, 1], [2, 1], [3, 1], [4, 2], [5, 2]]}
+    },
+    {
+      "id": "window_lag_lead",
+      "category": "window",
+      "title": "LAG / LEAD 取相邻行",
+      "dialect": "portable",
+      "sql": "SELECT id, LAG(age) OVER (ORDER BY id) AS prev_age, LEAD(age) OVER (ORDER BY id) AS next_age FROM t_user ORDER BY id",
+      "exec": "rows",
+      "expect": {
+        "rows": [
+          [1, null, 25],
+          [2, 30, 35],
+          [3, 25, null],
+          [4, 35, 41],
+          [5, null, null]
+        ]
+      }
+    },
+    {
+      "id": "window_sum_running",
+      "category": "window",
+      "title": "窗口累计求和",
+      "dialect": "portable",
+      "sql": "SELECT id, user_id, SUM(amount) OVER (PARTITION BY user_id ORDER BY id) AS running FROM t_order ORDER BY id",
+      "exec": "rows",
+      "expect": {
+        "rows": [
+          [1, 1, 99.9],
+          [2, 1, 299.9],
+          [3, 2, 50.5],
+          [4, 3, 300.0],
+          [5, 3, 315.5]
+        ]
+      }
+    },
+    {
+      "id": "expr_case_searched",
+      "category": "expression",
+      "title": "CASE WHEN 搜索式分支",
+      "dialect": "portable",
+      "sql": "SELECT name, CASE WHEN age >= 35 THEN 'senior' WHEN age >= 25 THEN 'middle' ELSE 'junior' END AS level FROM t_user ORDER BY id",
+      "exec": "rows",
+      "expect": {
+        "rows": [
+          ["张三", "middle"],
+          ["李四", "middle"],
+          ["王五", "senior"],
+          ["赵六", "junior"],
+          ["孙七", "senior"]
+        ]
+      }
+    },
+    {
+      "id": "expr_case_simple",
+      "category": "expression",
+      "title": "CASE 简单式",
+      "dialect": "portable",
+      "sql": "SELECT CASE 1 WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END",
+      "exec": "scalar",
+      "expect": {"value": "one"}
+    },
+    {
+      "id": "expr_coalesce",
+      "category": "expression",
+      "title": "COALESCE 取第一个非 NULL",
+      "dialect": "portable",
+      "sql": "SELECT id, COALESCE(email, 'none@example.com') AS mail FROM t_user ORDER BY id",
+      "exec": "rows",
+      "expect": {
+        "rows": [
+          [1, "zhang@example.com"],
+          [2, "li@example.com"],
+          [3, "none@example.com"],
+          [4, "zhao@example.com"],
+          [5, "sun@example.com"]
+        ]
+      }
+    },
+    {
+      "id": "expr_nullif",
+      "category": "expression",
+      "title": "NULLIF 相等转 NULL",
+      "dialect": "portable",
+      "sql": "SELECT id, NULLIF(age, 35) FROM t_user WHERE id = 3",
+      "exec": "rows",
+      "expect": {"rows": [[3, null]]}
+    },
+    {
+      "id": "expr_cast",
+      "category": "expression",
+      "title": "CAST 类型转换",
+      "dialect": "portable",
+      "sql": "SELECT CAST('42' AS INTEGER) + 1",
+      "exec": "scalar",
+      "expect": {"value": 43}
+    },
+    {
+      "id": "expr_arithmetic",
+      "category": "expression",
+      "title": "四则运算与取模",
+      "dialect": "portable",
+      "sql": "SELECT 10 + 5, 10 - 3, 10 * 4, 10 / 3, 10 % 3",
+      "exec": "rows",
+      "expect": {"rows": [[15, 7, 40, 3, 1]]}
+    },
+    {
+      "id": "expr_concat_operator",
+      "category": "expression",
+      "title": "字符串连接运算符 ||",
+      "dialect": "portable",
+      "sql": "SELECT 'a' || 'b' || 'c'",
+      "exec": "scalar",
+      "expect": {"value": "abc"}
+    },
+    {
+      "id": "expr_concat_function",
+      "category": "expression",
+      "title": "CONCAT 函数",
+      "dialect": "sqlite",
+      "sql": "SELECT CONCAT('a', 'b', 'c')",
+      "exec": "scalar",
+      "expect": {"value": "abc"}
+    },
+    {
+      "id": "expr_string_functions",
+      "category": "expression",
+      "title": "字符串函数组合",
+      "dialect": "portable",
+      "sql": "SELECT UPPER('abc'), LOWER('ABC'), LENGTH('hello'), SUBSTR('hello', 2, 3), TRIM('  x  '), REPLACE('a-b-c', '-', '+')",
+      "exec": "rows",
+      "expect": {"rows": [["ABC", "abc", 5, "ell", "x", "a+b+c"]]}
+    },
+    {
+      "id": "expr_math_functions",
+      "category": "expression",
+      "title": "数学函数组合",
+      "dialect": "portable",
+      "sql": "SELECT ROUND(3.14159, 2), ABS(-5), MOD(7, 3), MAX(1, 2), MIN(1, 2)",
+      "exec": "rows",
+      "expect": {"rows": [[3.14, 5, 1, 2, 1]]}
+    },
+    {
+      "id": "expr_iif",
+      "category": "expression",
+      "title": "IIFE 三元表达式",
+      "dialect": "sqlite",
+      "sql": "SELECT iif(1 = 1, 'yes', 'no')",
+      "exec": "scalar",
+      "expect": {"value": "yes"}
+    },
+    {
+      "id": "expr_null_semantics",
+      "category": "expression",
+      "title": "NULL 参与运算仍为 NULL",
+      "dialect": "portable",
+      "sql": "SELECT NULL + 1, NULL || 'x'",
+      "exec": "rows",
+      "expect": {"rows": [[null, null]]}
+    },
+    {
+      "id": "expr_in_predicate",
+      "category": "expression",
+      "title": "IN 作为表达式谓词",
+      "dialect": "portable",
+      "sql": "SELECT 3 IN (1, 2, 3), 4 IN (1, 2, 3)",
+      "exec": "rows",
+      "expect": {"rows": [[1, 0]]}
+    },
+    {
+      "id": "expr_between_predicate",
+      "category": "expression",
+      "title": "BETWEEN 作为表达式谓词",
+      "dialect": "portable",
+      "sql": "SELECT 3 BETWEEN 1 AND 5, 9 BETWEEN 1 AND 5",
+      "exec": "rows",
+      "expect": {"rows": [[1, 0]]}
+    },
+    {
+      "id": "expr_collate_nocase",
+      "category": "expression",
+      "title": "COLLATE NOCASE 大小写不敏感比较",
+      "dialect": "portable",
+      "sql": "SELECT 'a' = 'A' COLLATE NOCASE",
+      "exec": "scalar",
+      "expect": {"value": 1}
+    },
+    {
+      "id": "expr_empty_string_vs_null",
+      "category": "expression",
+      "title": "空字符串不等于 NULL",
+      "dialect": "portable",
+      "sql": "SELECT '' IS NULL, '' = '', NULL = ''",
+      "exec": "rows",
+      "expect": {"rows": [[0, 1, null]]}
+    },
+    {
+      "id": "expr_date_functions",
+      "category": "expression",
+      "title": "日期时间函数",
+      "dialect": "sqlite",
+      "sql": "SELECT DATE('2026-12-18 10:30:00'), DATETIME('2026-12-18 10:30:00', '+1 day'), STRFTIME('%Y-%m', '2026-12-18')",
+      "exec": "rows",
+      "expect": {"rows": [["2026-12-18", "2026-12-19 10:30:00", "2026-12"]]}
+    },
+    {
+      "id": "expr_json_extract",
+      "category": "expression",
+      "title": "JSON 取值函数",
+      "dialect": "sqlite",
+      "sql": "SELECT JSON_EXTRACT('{\"a\": 1, \"b\": \"x\"}', '$.a'), JSON_EXTRACT('{\"a\": 1}', '$.b')",
+      "exec": "rows",
+      "expect": {"rows": [[1, null]]}
+    },
+    {
+      "id": "dml_insert_single",
+      "category": "dml",
+      "title": "插入单行",
+      "dialect": "portable",
+      "sql": "INSERT INTO t_dept (id, name, region) VALUES (10, '测试', '西南')",
+      "exec": "execute",
+      "expect": {"rowcount": 1},
+      "verify": {
+        "sql": "SELECT name, region FROM t_dept WHERE id = 10",
+        "exec": "rows",
+        "expect": {"rows": [["测试", "西南"]]}
+      }
+    },
+    {
+      "id": "dml_insert_multi_row",
+      "category": "dml",
+      "title": "一次插入多行",
+      "dialect": "portable",
+      "sql": "INSERT INTO t_dept (id, name, region) VALUES (11, 'A', '东'), (12, 'B', '西'), (13, 'C', NULL)",
+      "exec": "execute",
+      "expect": {"rowcount": 3},
+      "verify": {
+        "sql": "SELECT id FROM t_dept WHERE id >= 11 ORDER BY id",
+        "exec": "rows",
+        "expect": {"rows": [[11], [12], [13]]}
+      }
+    },
+    {
+      "id": "dml_insert_omit_column",
+      "category": "dml",
+      "title": "省略列使用默认值 / NULL",
+      "dialect": "portable",
+      "sql": "INSERT INTO t_dept (id, name) VALUES (14, '默认')",
+      "exec": "execute",
+      "expect": {"rowcount": 1},
+      "verify": {
+        "sql": "SELECT region FROM t_dept WHERE id = 14",
+        "exec": "rows",
+        "expect": {"rows": [[null]]}
+      }
+    },
+    {
+      "id": "dml_insert_select",
+      "category": "dml",
+      "title": "INSERT ... SELECT",
+      "dialect": "portable",
+      "sql": "INSERT INTO t_dept (id, name, region) SELECT 100 + id, name || '-copy', region FROM t_dept",
+      "exec": "execute",
+      "expect": {"rowcount": 3},
+      "verify": {
+        "sql": "SELECT name FROM t_dept WHERE id = 101",
+        "exec": "rows",
+        "expect": {"rows": [["研发-copy"]]}
+      }
+    },
+    {
+      "id": "dml_insert_returning",
+      "category": "dml",
+      "title": "INSERT ... RETURNING 返回插入行",
+      "dialect": "portable",
+      "sql": "INSERT INTO t_dept (id, name) VALUES (20, '回传') RETURNING id, name",
+      "exec": "rows",
+      "expect": {"rows": [[20, "回传"]]}
+    },
+    {
+      "id": "dml_upsert_do_nothing",
+      "category": "dml",
+      "title": "UPSERT 冲突不处理",
+      "dialect": "portable",
+      "sql": "INSERT INTO t_dept (id, name) VALUES (1, '研发') ON CONFLICT (id) DO NOTHING",
+      "exec": "execute",
+      "expect": {"rowcount": 0},
+      "verify": {
+        "sql": "SELECT name FROM t_dept WHERE id = 1",
+        "exec": "rows",
+        "expect": {"rows": [["研发"]]}
+      }
+    },
+    {
+      "id": "dml_upsert_do_update",
+      "category": "dml",
+      "title": "UPSERT 冲突时更新",
+      "dialect": "portable",
+      "sql": "INSERT INTO t_dept (id, name, region) VALUES (1, '研发中心', '华南北') ON CONFLICT (id) DO UPDATE SET name = excluded.name, region = excluded.region",
+      "exec": "execute",
+      "expect": {"rowcount": 1},
+      "verify": {
+        "sql": "SELECT name, region FROM t_dept WHERE id = 1",
+        "exec": "rows",
+        "expect": {"rows": [["研发中心", "华南北"]]}
+      }
+    },
+    {
+      "id": "dml_update_where",
+      "category": "dml",
+      "title": "条件更新",
+      "dialect": "portable",
+      "sql": "UPDATE t_user SET age = 99 WHERE id = 1",
+      "exec": "execute",
+      "expect": {"rowcount": 1},
+      "verify": {
+        "sql": "SELECT age FROM t_user WHERE id = 1",
+        "exec": "rows",
+        "expect": {"rows": [[99]]}
+      }
+    },
+    {
+      "id": "dml_update_expression",
+      "category": "dml",
+      "title": "更新列表达式",
+      "dialect": "portable",
+      "sql": "UPDATE t_user SET balance = balance + 10 WHERE id = 1",
+      "exec": "execute",
+      "expect": {"rowcount": 1},
+      "verify": {
+        "sql": "SELECT balance FROM t_user WHERE id = 1",
+        "exec": "rows",
+        "expect": {"rows": [[110.5]]}
+      }
+    },
+    {
+      "id": "dml_update_multi_column",
+      "category": "dml",
+      "title": "一次更新多列",
+      "dialect": "portable",
+      "sql": "UPDATE t_user SET age = 26, email = 'new@example.com' WHERE id = 2",
+      "exec": "execute",
+      "expect": {"rowcount": 1},
+      "verify": {
+        "sql": "SELECT age, email FROM t_user WHERE id = 2",
+        "exec": "rows",
+        "expect": {"rows": [[26, "new@example.com"]]}
+      }
+    },
+    {
+      "id": "dml_update_no_match",
+      "category": "dml",
+      "title": "更新无匹配返回 0 行",
+      "dialect": "portable",
+      "sql": "UPDATE t_user SET age = 1 WHERE id = 999",
+      "exec": "execute",
+      "expect": {"rowcount": 0}
+    },
+    {
+      "id": "dml_delete_where",
+      "category": "dml",
+      "title": "条件删除",
+      "dialect": "portable",
+      "sql": "DELETE FROM t_order WHERE status = 'CANCEL'",
+      "exec": "execute",
+      "expect": {"rowcount": 1},
+      "verify": {
+        "sql": "SELECT COUNT(*) FROM t_order",
+        "exec": "scalar",
+        "expect": {"value": 4}
+      }
+    },
+    {
+      "id": "dml_delete_null_where",
+      "category": "dml",
+      "title": "按 NULL 条件删除",
+      "dialect": "portable",
+      "sql": "DELETE FROM t_order WHERE remark IS NULL",
+      "exec": "execute",
+      "expect": {"rowcount": 3}
+    },
+    {
+      "id": "dml_delete_all",
+      "category": "dml",
+      "title": "删除全表",
+      "dialect": "portable",
+      "sql": "DELETE FROM t_order_item",
+      "exec": "execute",
+      "expect": {"rowcount": 4},
+      "verify": {
+        "sql": "SELECT COUNT(*) FROM t_order_item",
+        "exec": "scalar",
+        "expect": {"value": 0}
+      }
+    },
+    {
+      "id": "dml_delete_subquery",
+      "category": "dml",
+      "title": "按子查询条件删除",
+      "dialect": "portable",
+      "sql": "DELETE FROM t_user WHERE id IN (SELECT user_id FROM t_order WHERE amount > 100)",
+      "exec": "execute",
+      "expect": {"rowcount": 2}
+    },
+    {
+      "id": "dml_insert_or_replace",
+      "category": "dml",
+      "title": "INSERT OR REPLACE 覆盖写",
+      "dialect": "sqlite",
+      "sql": "INSERT OR REPLACE INTO t_dept (id, name, region) VALUES (1, '研发新', '华南')",
+      "exec": "execute",
+      "expect": {"rowcount": 1},
+      "verify": {
+        "sql": "SELECT name FROM t_dept WHERE id = 1",
+        "exec": "rows",
+        "expect": {"rows": [["研发新"]]}
+      }
+    },
+    {
+      "id": "dml_insert_or_ignore",
+      "category": "dml",
+      "title": "INSERT OR IGNORE 忽略冲突",
+      "dialect": "sqlite",
+      "sql": "INSERT OR IGNORE INTO t_dept (id, name) VALUES (1, '另一个名字')",
+      "exec": "execute",
+      "expect": {"rowcount": 0}
+    },
+    {
+      "id": "ddl_create_table",
+      "category": "ddl",
+      "title": "建表：基本列与约束",
+      "dialect": "portable",
+      "sql": "CREATE TABLE t_project (\n    id      INTEGER PRIMARY KEY,\n    code   TEXT    NOT NULL UNIQUE,\n    title  TEXT    NOT NULL,\n    budget NUMERIC DEFAULT 0,\n    CHECK (budget >= 0)\n)",
+      "exec": "execute",
+      "verify": {
+        "sql": "SELECT code, budget FROM t_project WHERE id = 1",
+        "exec": "rows",
+        "expect": {"rows": []}
+      }
+    },
+    {
+      "id": "ddl_create_table_as_select",
+      "category": "ddl",
+      "title": "CREATE TABLE AS SELECT 建表并复制数据",
+      "dialect": "portable",
+      "sql": "CREATE TABLE t_dept_copy AS SELECT id, name FROM t_dept",
+      "exec": "execute",
+      "verify": {
+        "sql": "SELECT COUNT(*) FROM t_dept_copy",
+        "exec": "scalar",
+        "expect": {"value": 3}
+      }
+    },
+    {
+      "id": "ddl_create_index",
+      "category": "ddl",
+      "title": "普通索引",
+      "dialect": "portable",
+      "sql": "CREATE INDEX idx_user_dept ON t_user (dept_id)",
+      "exec": "execute"
+    },
+    {
+      "id": "ddl_create_unique_index",
+      "category": "ddl",
+      "title": "唯一索引",
+      "dialect": "portable",
+      "sql": "CREATE UNIQUE INDEX idx_user_email ON t_user (email)",
+      "exec": "execute"
+    },
+    {
+      "id": "ddl_create_composite_index",
+      "category": "ddl",
+      "title": "复合索引",
+      "dialect": "portable",
+      "sql": "CREATE INDEX idx_order_user_status ON t_order (user_id, status)",
+      "exec": "execute"
+    },
+    {
+      "id": "ddl_create_view",
+      "category": "ddl",
+      "title": "创建视图并查询",
+      "dialect": "portable",
+      "sql": "CREATE VIEW v_user_order AS SELECT u.id AS uid, u.name, o.amount FROM t_user u JOIN t_order o ON o.user_id = u.id",
+      "exec": "execute",
+      "verify": {
+        "sql": "SELECT COUNT(*) FROM v_user_order",
+        "exec": "scalar",
+        "expect": {"value": 5}
+      }
+    },
+    {
+      "id": "ddl_alter_add_column",
+      "category": "ddl",
+      "title": "ALTER TABLE 增加列",
+      "dialect": "portable",
+      "sql": "ALTER TABLE t_dept ADD COLUMN level INTEGER DEFAULT 1",
+      "exec": "execute",
+      "verify": {
+        "sql": "SELECT level FROM t_dept WHERE id = 1",
+        "exec": "rows",
+        "expect": {"rows": [[1]]}
+      }
+    },
+    {
+      "id": "ddl_alter_rename_column",
+      "category": "ddl",
+      "title": "ALTER TABLE 重命名列",
+      "dialect": "portable",
+      "sql": "ALTER TABLE t_dept RENAME COLUMN region TO area",
+      "exec": "execute",
+      "verify": {
+        "sql": "SELECT area FROM t_dept WHERE id = 1",
+        "exec": "rows",
+        "expect": {"rows": [["华南"]]}
+      }
+    },
+    {
+      "id": "ddl_alter_rename_table",
+      "category": "ddl",
+      "title": "ALTER TABLE 重命名表",
+      "dialect": "portable",
+      "sql": "ALTER TABLE t_dept RENAME TO t_department",
+      "exec": "execute",
+      "verify": {
+        "sql": "SELECT COUNT(*) FROM t_department",
+        "exec": "scalar",
+        "expect": {"value": 3}
+      }
+    },
+    {
+      "id": "ddl_alter_drop_column",
+      "category": "ddl",
+      "title": "ALTER TABLE 删除列",
+      "dialect": "portable",
+      "sql": "ALTER TABLE t_dept DROP COLUMN region",
+      "exec": "execute",
+      "verify": {
+        "sql": "SELECT COUNT(*) FROM t_dept",
+        "exec": "scalar",
+        "expect": {"value": 3}
+      }
+    },
+    {
+      "id": "ddl_drop_table_if_exists",
+      "category": "ddl",
+      "title": "DROP TABLE IF EXISTS 不存在也不报错",
+      "dialect": "portable",
+      "sql": "DROP TABLE IF EXISTS t_not_exists",
+      "exec": "execute"
+    },
+    {
+      "id": "ddl_drop_view",
+      "category": "ddl",
+      "title": "DROP VIEW",
+      "dialect": "portable",
+      "sql": "CREATE VIEW v_tmp AS SELECT id FROM t_dept",
+      "exec": "execute"
+    },
+    {
+      "id": "ddl_create_temp_table",
+      "category": "ddl",
+      "title": "临时表",
+      "dialect": "sqlite",
+      "sql": "CREATE TEMP TABLE t_tmp (id INTEGER PRIMARY KEY, v TEXT)",
+      "exec": "execute",
+      "verify": {
+        "sql": "SELECT COUNT(*) FROM t_tmp",
+        "exec": "scalar",
+        "expect": {"value": 0}
+      }
+    },
+    {
+      "id": "ddl_generated_column",
+      "category": "ddl",
+      "title": "生成列（STORED）自动计算",
+      "dialect": "sqlite",
+      "sql": "CREATE TABLE t_gen (id INTEGER PRIMARY KEY, a INTEGER, b INTEGER GENERATED ALWAYS AS (a * 2) STORED)",
+      "exec": "execute",
+      "verify": {
+        "setup": [
+          "INSERT INTO t_gen (id, a) VALUES (1, 3)"
+        ],
+        "sql": "SELECT id, a, b FROM t_gen",
+        "exec": "rows",
+        "expect": {"rows": [[1, 3, 6]]}
+      }
+    },
+    {
+      "id": "ddl_foreign_key",
+      "category": "ddl",
+      "title": "外键约束",
+      "dialect": "portable",
+      "sql": "CREATE TABLE t_child (\n    id       INTEGER PRIMARY KEY,\n    dept_id INTEGER NOT NULL REFERENCES t_dept (id) ON DELETE CASCADE\n)",
+      "exec": "execute"
+    },
+    {
+      "id": "txn_commit",
+      "category": "transaction",
+      "title": "事务提交后数据保留",
+      "dialect": "portable",
+      "exec": "script",
+      "sql": "BEGIN;\nINSERT INTO t_dept (id, name) VALUES (30, '事务内');\nCOMMIT;",
+      "verify": {
+        "sql": "SELECT name FROM t_dept WHERE id = 30",
+        "exec": "rows",
+        "expect": {"rows": [["事务内"]]}
+      }
+    },
+    {
+      "id": "txn_rollback",
+      "category": "transaction",
+      "title": "事务回滚后数据消失",
+      "dialect": "portable",
+      "exec": "script",
+      "sql": "BEGIN;\nINSERT INTO t_dept (id, name) VALUES (31, '回滚');\nROLLBACK;",
+      "verify": {
+        "sql": "SELECT COUNT(*) FROM t_dept WHERE id = 31",
+        "exec": "scalar",
+        "expect": {"value": 0}
+      }
+    },
+    {
+      "id": "txn_savepoint",
+      "category": "transaction",
+      "title": "SAVEPOINT 部分回滚",
+      "dialect": "portable",
+      "exec": "script",
+      "sql": "BEGIN;\nINSERT INTO t_dept (id, name) VALUES (32, '保留');\nSAVEPOINT sp1;\nINSERT INTO t_dept (id, name) VALUES (33, '撤销');\nROLLBACK TO sp1;\nCOMMIT;",
+      "verify": {
+        "sql": "SELECT id FROM t_dept WHERE id >= 32 ORDER BY id",
+        "exec": "rows",
+        "expect": {"rows": [[32]]}
+      }
+    },
+    {
+      "id": "txn_update_rollback",
+      "category": "transaction",
+      "title": "更新后回滚恢复原值",
+      "dialect": "portable",
+      "exec": "script",
+      "sql": "BEGIN;\nUPDATE t_user SET age = 0 WHERE id = 1;\nROLLBACK;",
+      "verify": {
+        "sql": "SELECT age FROM t_user WHERE id = 1",
+        "exec": "rows",
+        "expect": {"rows": [[30]]}
+      }
+    },
+    {
+      "id": "param_named_single",
+      "category": "params",
+      "title": "命名参数单值",
+      "dialect": "portable",
+      "sql": "SELECT :v",
+      "params": {"v": 42},
+      "exec": "scalar",
+      "expect": {"value": 42}
+    },
+    {
+      "id": "param_named_repeated",
+      "category": "params",
+      "title": "同一命名参数重复出现",
+      "dialect": "portable",
+      "sql": "SELECT :v, :v",
+      "params": {"v": 7},
+      "exec": "rows",
+      "expect": {"rows": [[7, 7]]}
+    },
+    {
+      "id": "param_named_multiple",
+      "category": "params",
+      "title": "多个命名参数",
+      "dialect": "portable",
+      "sql": "SELECT :a, :b",
+      "params": {"a": 1, "b": "x"},
+      "exec": "rows",
+      "expect": {"rows": [[1, "x"]]}
+    },
+    {
+      "id": "param_null_value",
+      "category": "params",
+      "title": "NULL 参数",
+      "dialect": "portable",
+      "sql": "SELECT :v IS NULL",
+      "params": {"v": null},
+      "exec": "scalar",
+      "expect": {"value": 1}
+    },
+    {
+      "id": "param_bool_value",
+      "category": "params",
+      "title": "布尔参数",
+      "dialect": "portable",
+      "sql": "SELECT :v",
+      "params": {"v": true},
+      "exec": "scalar",
+      "expect": {"value": 1}
+    },
+    {
+      "id": "param_positional_qmark",
+      "category": "params",
+      "title": "位置参数 ? 占位符（走裸驱动路径）",
+      "dialect": "portable",
+      "sql": "SELECT ? + ?",
+      "params": [1, 2],
+      "exec": "driver",
+      "expect_kind": "scalar",
+      "expect": {"value": 3}
+    },
+    {
+      "id": "param_in_expanding",
+      "category": "params",
+      "title": "IN 列表参数（expanding，须用表达式 API）",
+      "dialect": "portable",
+      "note": "text() 不会展开 IN :ids，必须用 col.in_(bindparam(expanding=True))",
+      "expr": {
+        "kind": "in_expanding",
+        "table": "t_user",
+        "column": "id",
+        "param": "ids"
+      },
+      "params": {"ids": [1, 3]},
+      "exec": "rows",
+      "expect": {"rows": [[1], [3]]}
+    },
+    {
+      "id": "param_type_conversion",
+      "category": "params",
+      "title": "参数参与算术运算",
+      "dialect": "portable",
+      "sql": "SELECT :v + 1",
+      "params": {"v": 41},
+      "exec": "scalar",
+      "expect": {"value": 42}
+    },
+    {
+      "id": "param_executemany",
+      "category": "params",
+      "title": "批量执行 executemany",
+      "dialect": "portable",
+      "exec": "executemany",
+      "sql": "INSERT INTO t_event (name, payload) VALUES (:name, :payload)",
+      "params": [
+        {"name": "e1", "payload": "{\"k\":1}"},
+        {"name": "e2", "payload": "{\"k\":2}"},
+        {"name": "e3", "payload": null}
+      ],
+      "verify": {
+        "sql": "SELECT COUNT(*) FROM t_event",
+        "exec": "scalar",
+        "expect": {"value": 3}
+      }
+    },
+    {
+      "id": "meta_pragma_table_info",
+      "category": "metadata",
+      "title": "PRAGMA 查看表结构",
+      "dialect": "sqlite",
+      "sql": "SELECT COUNT(*) FROM pragma_table_info('t_user')",
+      "exec": "scalar",
+      "expect": {"value": 8}
+    },
+    {
+      "id": "meta_column_default",
+      "category": "metadata",
+      "title": "查询列默认值",
+      "dialect": "sqlite",
+      "sql": "SELECT dflt_value FROM pragma_table_info('t_user') WHERE name = 'is_active'",
+      "exec": "scalar",
+      "expect": {"value": "1"}
+    },
+    {
+      "id": "meta_sqlite_master",
+      "category": "metadata",
+      "title": "查询系统表 sqlite_master",
+      "dialect": "sqlite",
+      "sql": "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 't_%' ORDER BY name",
+      "exec": "rows",
+      "expect": {"rows": [["t_dept"], ["t_event"], ["t_order"], ["t_order_item"], ["t_user"]]}
+    },
+    {
+      "id": "meta_not_null_columns",
+      "category": "metadata",
+      "title": "查询非空约束列",
+      "dialect": "sqlite",
+      "sql": "SELECT name FROM pragma_table_info('t_dept') WHERE \"notnull\" = 1 ORDER BY cid",
+      "exec": "rows",
+      "expect": {"rows": [["name"]]}
+    },
+    {
+      "id": "dialect_mysql_on_duplicate_key",
+      "category": "dialect",
+      "title": "MySQL ON DUPLICATE KEY UPDATE",
+      "dialect": "mysql",
+      "sql": "INSERT INTO t_dept (id, name) VALUES (1, 'x') ON DUPLICATE KEY UPDATE name = VALUES(name)",
+      "expect_contains": ["ON DUPLICATE KEY UPDATE"]
+    },
+    {
+      "id": "dialect_mysql_backtick",
+      "category": "dialect",
+      "title": "MySQL 反引号标识符",
+      "dialect": "mysql",
+      "sql": "SELECT `id`, `name` FROM `t_user` WHERE `id` = :id",
+      "params": {"id": 1},
+      "expect_contains": ["`id`", "%s"]
+    },
+    {
+      "id": "dialect_mysql_now",
+      "category": "dialect",
+      "title": "MySQL NOW()",
+      "dialect": "mysql",
+      "sql": "SELECT NOW() FROM t_user WHERE id = :id",
+      "params": {"id": 1},
+      "expect_contains": ["NOW()"]
+    },
+    {
+      "id": "dialect_mysql_limit_comma",
+      "category": "dialect",
+      "title": "MySQL LIMIT offset, rowcount",
+      "dialect": "mysql",
+      "sql": "SELECT id FROM t_user LIMIT 5, 10",
+      "expect_contains": ["LIMIT 5, 10"]
+    },
+    {
+      "id": "dialect_mysql_json_extract",
+      "category": "dialect",
+      "title": "MySQL JSON_EXTRACT",
+      "dialect": "mysql",
+      "sql": "SELECT JSON_EXTRACT('{\"a\": 1}', '$.a')",
+      "expect_contains": ["JSON_EXTRACT"]
+    },
+    {
+      "id": "dialect_postgres_ilike",
+      "category": "dialect",
+      "title": "PostgreSQL ILIKE 大小写不敏感匹配",
+      "dialect": "postgresql",
+      "sql": "SELECT id FROM t_user WHERE name ILIKE 'ZHANG%'",
+      "expect_contains": ["ILIKE"]
+    },
+    {
+      "id": "dialect_postgres_distinct_on",
+      "category": "dialect",
+      "title": "PostgreSQL DISTINCT ON",
+      "dialect": "postgresql",
+      "sql": "SELECT DISTINCT ON (dept_id) id FROM t_user ORDER BY dept_id, id",
+      "expect_contains": ["DISTINCT ON"]
+    },
+    {
+      "id": "dialect_postgres_filter",
+      "category": "dialect",
+      "title": "PostgreSQL 聚合 FILTER",
+      "dialect": "postgresql",
+      "sql": "SELECT COUNT(*) FILTER (WHERE amount > 100) FROM t_order",
+      "expect_contains": ["FILTER"]
+    },
+    {
+      "id": "dialect_postgres_jsonb_ops",
+      "category": "dialect",
+      "title": "PostgreSQL JSONB 运算符",
+      "dialect": "postgresql",
+      "sql": "SELECT payload ->> 'k' FROM t_event",
+      "expect_contains": ["->>"]
+    },
+    {
+      "id": "dialect_oracle_fetch_first",
+      "category": "dialect",
+      "title": "Oracle FETCH FIRST",
+      "dialect": "oracle",
+      "sql": "SELECT id FROM t_user ORDER BY id FETCH FIRST 3 ROWS ONLY",
+      "expect_contains": ["FETCH FIRST 3 ROWS ONLY"]
+    },
+    {
+      "id": "dialect_oracle_rownum",
+      "category": "dialect",
+      "title": "Oracle ROWNUM",
+      "dialect": "oracle",
+      "sql": "SELECT id FROM t_user WHERE ROWNUM <= 3",
+      "expect_contains": ["ROWNUM"]
+    },
+    {
+      "id": "dialect_mssql_top",
+      "category": "dialect",
+      "title": "SQL Server TOP",
+      "dialect": "mssql",
+      "sql": "SELECT TOP 3 id FROM t_user ORDER BY id",
+      "expect_contains": ["TOP 3"]
+    },
+    {
+      "id": "dialect_mssql_offset_fetch",
+      "category": "dialect",
+      "title": "SQL Server OFFSET ... FETCH",
+      "dialect": "mssql",
+      "sql": "SELECT id FROM t_user ORDER BY id OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY",
+      "expect_contains": ["OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY"]
+    },
+    {
+      "id": "dialect_mssql_identity",
+      "category": "dialect",
+      "title": "SQL Server IDENTITY 自增列",
+      "dialect": "mssql",
+      "sql": "CREATE TABLE t_mssql (id INT IDENTITY(1,1) PRIMARY KEY, name NVARCHAR(50))",
+      "expect_contains": ["IDENTITY(1,1)"]
+    }
+  ]
+}
