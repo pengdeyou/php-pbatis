@@ -89,11 +89,26 @@
       "exec": "rows",
       "expect": {
         "rows": [
-          [1, "张三"],
-          [2, "李四"],
-          [3, "王五"],
-          [4, "赵六"],
-          [5, "孙七"]
+          [
+            1,
+            "张三"
+          ],
+          [
+            2,
+            "李四"
+          ],
+          [
+            3,
+            "王五"
+          ],
+          [
+            4,
+            "赵六"
+          ],
+          [
+            5,
+            "孙七"
+          ]
         ]
       }
     },
@@ -107,9 +122,21 @@
       "expect": {
         "rowcount": 3,
         "rows": [
-          [1, "研发", "华南"],
-          [2, "销售", "华北"],
-          [3, "运营", null]
+          [
+            1,
+            "研发",
+            "华南"
+          ],
+          [
+            2,
+            "销售",
+            "华北"
+          ],
+          [
+            3,
+            "运营",
+            null
+          ]
         ]
       }
     },
@@ -119,9 +146,18 @@
       "title": "列别名 AS",
       "dialect": "portable",
       "sql": "SELECT name AS user_name, age AS years FROM t_user WHERE id = :id",
-      "params": {"id": 1},
+      "params": {
+        "id": 1
+      },
       "exec": "rows",
-      "expect": {"rows": [["张三", 30]]}
+      "expect": {
+        "rows": [
+          [
+            "张三",
+            30
+          ]
+        ]
+      }
     },
     {
       "id": "select_table_alias",
@@ -130,7 +166,15 @@
       "dialect": "portable",
       "sql": "SELECT u.id, u.name, d.name AS dept FROM t_user u JOIN t_dept d ON d.id = u.dept_id WHERE u.id = 1",
       "exec": "rows",
-      "expect": {"rows": [[1, "张三", "研发"]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            "张三",
+            "研发"
+          ]
+        ]
+      }
     },
     {
       "id": "select_distinct",
@@ -139,7 +183,19 @@
       "dialect": "portable",
       "sql": "SELECT DISTINCT dept_id FROM t_user ORDER BY dept_id",
       "exec": "rows",
-      "expect": {"rows": [[1], [2], [3]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_eq",
@@ -148,7 +204,13 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE id = 3",
       "exec": "rows",
-      "expect": {"rows": [[3]]}
+      "expect": {
+        "rows": [
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_ne",
@@ -157,7 +219,19 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE dept_id <> 1 ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[3], [4], [5]]}
+      "expect": {
+        "rows": [
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_gt",
@@ -166,7 +240,13 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE age > 35 ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[5]]}
+      "expect": {
+        "rows": [
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_ge",
@@ -175,7 +255,16 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE age >= 35 ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[3], [5]]}
+      "expect": {
+        "rows": [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_lt",
@@ -184,7 +273,13 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE age < 26 ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[2]]}
+      "expect": {
+        "rows": [
+          [
+            2
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_le",
@@ -193,7 +288,16 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE age <= 30 ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1], [2]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_like_prefix",
@@ -202,7 +306,13 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE name LIKE '张%' ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_like_contains",
@@ -211,7 +321,13 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE name LIKE '%六%' ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[4]]}
+      "expect": {
+        "rows": [
+          [
+            4
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_not_like",
@@ -220,7 +336,22 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE name NOT LIKE '张%' ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[2], [3], [4], [5]]}
+      "expect": {
+        "rows": [
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_like_escape",
@@ -229,7 +360,9 @@
       "dialect": "portable",
       "sql": "SELECT 'a_b' LIKE 'a\\_b' ESCAPE '\\'",
       "exec": "scalar",
-      "expect": {"value": 1}
+      "expect": {
+        "value": 1
+      }
     },
     {
       "id": "select_where_in_literal",
@@ -238,7 +371,19 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE id IN (1, 3, 5) ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1], [3], [5]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_in_params",
@@ -246,9 +391,21 @@
       "title": "IN 多参数",
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE id IN (:id1, :id2) ORDER BY id",
-      "params": {"id1": 1, "id2": 2},
+      "params": {
+        "id1": 1,
+        "id2": 2
+      },
       "exec": "rows",
-      "expect": {"rows": [[1], [2]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_not_in",
@@ -257,7 +414,19 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE dept_id NOT IN (1) ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[3], [4], [5]]}
+      "expect": {
+        "rows": [
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_between",
@@ -266,7 +435,19 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE age BETWEEN 25 AND 35 ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1], [2], [3]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_is_null",
@@ -275,7 +456,13 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE email IS NULL ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[3]]}
+      "expect": {
+        "rows": [
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_is_not_null",
@@ -284,7 +471,22 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE email IS NOT NULL ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1], [2], [4], [5]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_and",
@@ -293,7 +495,13 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE dept_id = 1 AND age > 26 ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_or",
@@ -302,7 +510,16 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE id = 1 OR id = 3 ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1], [3]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_not",
@@ -311,7 +528,19 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE NOT (dept_id = 1) ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[3], [4], [5]]}
+      "expect": {
+        "rows": [
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_precedence",
@@ -320,7 +549,19 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE dept_id = 1 OR dept_id = 2 AND age > 30 ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1], [2], [3]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "select_where_parens",
@@ -329,7 +570,13 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE (dept_id = 1 OR dept_id = 2) AND age > 30 ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[3]]}
+      "expect": {
+        "rows": [
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "select_order_by_asc",
@@ -338,7 +585,25 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user ORDER BY age",
       "exec": "rows",
-      "expect": {"rows": [[4], [2], [1], [3], [5]]}
+      "expect": {
+        "rows": [
+          [
+            4
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "select_order_by_desc",
@@ -347,7 +612,25 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user ORDER BY age DESC",
       "exec": "rows",
-      "expect": {"rows": [[5], [3], [1], [2], [4]]}
+      "expect": {
+        "rows": [
+          [
+            5
+          ],
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            4
+          ]
+        ]
+      }
     },
     {
       "id": "select_order_by_multi",
@@ -356,7 +639,25 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user ORDER BY dept_id ASC, age DESC",
       "exec": "rows",
-      "expect": {"rows": [[1], [2], [3], [4], [5]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "select_order_by_nulls_first",
@@ -365,7 +666,25 @@
       "dialect": "sqlite",
       "sql": "SELECT id FROM t_user ORDER BY age DESC NULLS FIRST",
       "exec": "rows",
-      "expect": {"rows": [[4], [5], [3], [1], [2]]}
+      "expect": {
+        "rows": [
+          [
+            4
+          ],
+          [
+            5
+          ],
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
     },
     {
       "id": "select_order_by_alias",
@@ -374,7 +693,14 @@
       "dialect": "portable",
       "sql": "SELECT name, age FROM t_user ORDER BY age DESC LIMIT 1",
       "exec": "rows",
-      "expect": {"rows": [["孙七", 41]]}
+      "expect": {
+        "rows": [
+          [
+            "孙七",
+            41
+          ]
+        ]
+      }
     },
     {
       "id": "select_limit",
@@ -383,7 +709,19 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user ORDER BY id LIMIT 3",
       "exec": "rows",
-      "expect": {"rows": [[1], [2], [3]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "select_limit_offset",
@@ -392,7 +730,16 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user ORDER BY id LIMIT 2 OFFSET 2",
       "exec": "rows",
-      "expect": {"rows": [[3], [4]]}
+      "expect": {
+        "rows": [
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ]
+      }
     },
     {
       "id": "select_limit_offset_last_page",
@@ -401,7 +748,10 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user ORDER BY id LIMIT 10 OFFSET 99",
       "exec": "rows",
-      "expect": {"rowcount": 0, "rows": []}
+      "expect": {
+        "rowcount": 0,
+        "rows": []
+      }
     },
     {
       "id": "agg_count_star",
@@ -410,7 +760,9 @@
       "dialect": "portable",
       "sql": "SELECT COUNT(*) FROM t_user",
       "exec": "scalar",
-      "expect": {"value": 5}
+      "expect": {
+        "value": 5
+      }
     },
     {
       "id": "agg_count_column",
@@ -419,7 +771,9 @@
       "dialect": "portable",
       "sql": "SELECT COUNT(email) FROM t_user",
       "exec": "scalar",
-      "expect": {"value": 4}
+      "expect": {
+        "value": 4
+      }
     },
     {
       "id": "agg_count_distinct",
@@ -428,7 +782,9 @@
       "dialect": "portable",
       "sql": "SELECT COUNT(DISTINCT dept_id) FROM t_user",
       "exec": "scalar",
-      "expect": {"value": 3}
+      "expect": {
+        "value": 3
+      }
     },
     {
       "id": "agg_sum",
@@ -437,7 +793,9 @@
       "dialect": "portable",
       "sql": "SELECT SUM(amount) FROM t_order",
       "exec": "scalar",
-      "expect": {"value": 665.9}
+      "expect": {
+        "value": 665.9
+      }
     },
     {
       "id": "agg_avg",
@@ -446,7 +804,9 @@
       "dialect": "portable",
       "sql": "SELECT AVG(amount) FROM t_order",
       "exec": "scalar",
-      "expect": {"value": 133.18}
+      "expect": {
+        "value": 133.18
+      }
     },
     {
       "id": "agg_min_max",
@@ -455,7 +815,14 @@
       "dialect": "portable",
       "sql": "SELECT MIN(amount), MAX(amount) FROM t_order",
       "exec": "rows",
-      "expect": {"rows": [[15.5, 300.0]]}
+      "expect": {
+        "rows": [
+          [
+            15.5,
+            300.0
+          ]
+        ]
+      }
     },
     {
       "id": "agg_group_concat",
@@ -464,7 +831,9 @@
       "dialect": "portable",
       "sql": "SELECT GROUP_CONCAT(name, ',') FROM t_dept",
       "exec": "scalar",
-      "expect": {"value": "研发,销售,运营"}
+      "expect": {
+        "value": "研发,销售,运营"
+      }
     },
     {
       "id": "agg_group_by",
@@ -473,7 +842,22 @@
       "dialect": "portable",
       "sql": "SELECT dept_id, COUNT(*) AS cnt FROM t_user GROUP BY dept_id ORDER BY dept_id",
       "exec": "rows",
-      "expect": {"rows": [[1, 2], [2, 2], [3, 1]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      }
     },
     {
       "id": "agg_having",
@@ -482,7 +866,18 @@
       "dialect": "portable",
       "sql": "SELECT dept_id, COUNT(*) AS cnt FROM t_user GROUP BY dept_id HAVING COUNT(*) > 1 ORDER BY dept_id",
       "exec": "rows",
-      "expect": {"rows": [[1, 2], [2, 2]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
     },
     {
       "id": "agg_having_sum",
@@ -491,7 +886,18 @@
       "dialect": "portable",
       "sql": "SELECT user_id, SUM(amount) AS total FROM t_order GROUP BY user_id HAVING SUM(amount) >= 100 ORDER BY user_id",
       "exec": "rows",
-      "expect": {"rows": [[1, 299.9], [3, 315.5]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            299.9
+          ],
+          [
+            3,
+            315.5
+          ]
+        ]
+      }
     },
     {
       "id": "agg_group_by_expression",
@@ -500,7 +906,18 @@
       "dialect": "portable",
       "sql": "SELECT dept_id % 2 AS parity, COUNT(*) FROM t_user GROUP BY dept_id % 2 ORDER BY parity",
       "exec": "rows",
-      "expect": {"rows": [[0, 2], [1, 3]]}
+      "expect": {
+        "rows": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "agg_filter_clause",
@@ -509,7 +926,9 @@
       "dialect": "portable",
       "sql": "SELECT COUNT(*) FILTER (WHERE amount > 100) FROM t_order",
       "exec": "scalar",
-      "expect": {"value": 2}
+      "expect": {
+        "value": 2
+      }
     },
     {
       "id": "join_inner",
@@ -518,7 +937,20 @@
       "dialect": "portable",
       "sql": "SELECT u.id, u.name, o.id FROM t_user u INNER JOIN t_order o ON o.user_id = u.id WHERE u.id = 1 ORDER BY o.id",
       "exec": "rows",
-      "expect": {"rows": [[1, "张三", 1], [1, "张三", 2]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            "张三",
+            1
+          ],
+          [
+            1,
+            "张三",
+            2
+          ]
+        ]
+      }
     },
     {
       "id": "join_left",
@@ -527,7 +959,30 @@
       "dialect": "portable",
       "sql": "SELECT u.id, COUNT(o.id) AS cnt FROM t_user u LEFT JOIN t_order o ON o.user_id = u.id GROUP BY u.id ORDER BY u.id",
       "exec": "rows",
-      "expect": {"rows": [[1, 2], [2, 1], [3, 2], [4, 0], [5, 0]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      }
     },
     {
       "id": "join_left_anti",
@@ -536,7 +991,16 @@
       "dialect": "portable",
       "sql": "SELECT u.id FROM t_user u LEFT JOIN t_order o ON o.user_id = u.id WHERE o.id IS NULL ORDER BY u.id",
       "exec": "rows",
-      "expect": {"rows": [[4], [5]]}
+      "expect": {
+        "rows": [
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "join_right",
@@ -545,7 +1009,14 @@
       "dialect": "sqlite",
       "sql": "SELECT u.id, o.id FROM t_user u RIGHT JOIN t_order o ON o.user_id = u.id WHERE o.id = 3",
       "exec": "rows",
-      "expect": {"rows": [[2, 3]]}
+      "expect": {
+        "rows": [
+          [
+            2,
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "join_full_outer",
@@ -557,13 +1028,34 @@
       "expect": {
         "rowcount": 7,
         "rows": [
-          [1, 1],
-          [1, 2],
-          [2, 3],
-          [3, 4],
-          [3, 5],
-          [4, null],
-          [5, null]
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            null
+          ],
+          [
+            5,
+            null
+          ]
         ]
       }
     },
@@ -574,7 +1066,9 @@
       "dialect": "portable",
       "sql": "SELECT COUNT(*) FROM t_dept d CROSS JOIN t_user u",
       "exec": "scalar",
-      "expect": {"value": 15}
+      "expect": {
+        "value": 15
+      }
     },
     {
       "id": "join_self",
@@ -583,7 +1077,18 @@
       "dialect": "portable",
       "sql": "SELECT a.name, b.name FROM t_user a JOIN t_user b ON a.dept_id = b.dept_id AND a.id < b.id ORDER BY a.id, b.id",
       "exec": "rows",
-      "expect": {"rows": [["张三", "李四"], ["王五", "赵六"]]}
+      "expect": {
+        "rows": [
+          [
+            "张三",
+            "李四"
+          ],
+          [
+            "王五",
+            "赵六"
+          ]
+        ]
+      }
     },
     {
       "id": "join_three_tables",
@@ -595,10 +1100,26 @@
       "expect": {
         "rowcount": 4,
         "rows": [
-          ["张三", "研发", "键盘"],
-          ["张三", "研发", "鼠标"],
-          ["李四", "研发", "显示器"],
-          ["王五", "销售", "数据线"]
+          [
+            "张三",
+            "研发",
+            "键盘"
+          ],
+          [
+            "张三",
+            "研发",
+            "鼠标"
+          ],
+          [
+            "李四",
+            "研发",
+            "显示器"
+          ],
+          [
+            "王五",
+            "销售",
+            "数据线"
+          ]
         ]
       }
     },
@@ -609,7 +1130,18 @@
       "dialect": "portable",
       "sql": "SELECT u.id, o.amount FROM t_user u JOIN t_order o ON o.user_id = u.id ORDER BY o.amount DESC LIMIT 2",
       "exec": "rows",
-      "expect": {"rows": [[3, 300.0], [1, 200.0]]}
+      "expect": {
+        "rows": [
+          [
+            3,
+            300.0
+          ],
+          [
+            1,
+            200.0
+          ]
+        ]
+      }
     },
     {
       "id": "subquery_scalar",
@@ -618,7 +1150,18 @@
       "dialect": "portable",
       "sql": "SELECT u.name, (SELECT SUM(o.amount) FROM t_order o WHERE o.user_id = u.id) AS total FROM t_user u WHERE u.id IN (1, 3) ORDER BY u.id",
       "exec": "rows",
-      "expect": {"rows": [["张三", 299.9], ["王五", 315.5]]}
+      "expect": {
+        "rows": [
+          [
+            "张三",
+            299.9
+          ],
+          [
+            "王五",
+            315.5
+          ]
+        ]
+      }
     },
     {
       "id": "subquery_in",
@@ -627,7 +1170,16 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE dept_id IN (SELECT id FROM t_dept WHERE region = '华南') ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1], [2]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
     },
     {
       "id": "subquery_not_in",
@@ -636,7 +1188,19 @@
       "dialect": "portable",
       "sql": "SELECT id FROM t_user WHERE dept_id NOT IN (SELECT id FROM t_dept WHERE region = '华南') ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[3], [4], [5]]}
+      "expect": {
+        "rows": [
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "subquery_exists",
@@ -645,7 +1209,16 @@
       "dialect": "portable",
       "sql": "SELECT u.id FROM t_user u WHERE EXISTS (SELECT 1 FROM t_order o WHERE o.user_id = u.id AND o.amount > 100) ORDER BY u.id",
       "exec": "rows",
-      "expect": {"rows": [[1], [3]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "subquery_not_exists",
@@ -654,7 +1227,19 @@
       "dialect": "portable",
       "sql": "SELECT u.id FROM t_user u WHERE NOT EXISTS (SELECT 1 FROM t_order o WHERE o.user_id = u.id AND o.amount > 100) ORDER BY u.id",
       "exec": "rows",
-      "expect": {"rows": [[2], [4], [5]]}
+      "expect": {
+        "rows": [
+          [
+            2
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "subquery_from",
@@ -663,7 +1248,18 @@
       "dialect": "portable",
       "sql": "SELECT x.dept_id, x.cnt FROM (SELECT dept_id, COUNT(*) AS cnt FROM t_user GROUP BY dept_id) AS x WHERE x.cnt > 1 ORDER BY x.dept_id",
       "exec": "rows",
-      "expect": {"rows": [[1, 2], [2, 2]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
     },
     {
       "id": "subquery_correlated_max",
@@ -672,7 +1268,19 @@
       "dialect": "portable",
       "sql": "SELECT u.id FROM t_user u WHERE u.age = (SELECT MAX(u2.age) FROM t_user u2 WHERE u2.dept_id = u.dept_id) ORDER BY u.id",
       "exec": "rows",
-      "expect": {"rows": [[1], [3], [5]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "cte_simple",
@@ -681,7 +1289,18 @@
       "dialect": "portable",
       "sql": "WITH d AS (SELECT dept_id, COUNT(*) AS cnt FROM t_user GROUP BY dept_id) SELECT dept_id, cnt FROM d WHERE cnt >= 2 ORDER BY dept_id",
       "exec": "rows",
-      "expect": {"rows": [[1, 2], [2, 2]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
     },
     {
       "id": "cte_multiple",
@@ -690,7 +1309,13 @@
       "dialect": "portable",
       "sql": "WITH a AS (SELECT id, dept_id FROM t_user WHERE age >= 30), b AS (SELECT id FROM a WHERE dept_id = 1) SELECT id FROM b ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ]
+        ]
+      }
     },
     {
       "id": "cte_recursive",
@@ -699,7 +1324,25 @@
       "dialect": "portable",
       "sql": "WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 5) SELECT n FROM seq",
       "exec": "rows",
-      "expect": {"rows": [[1], [2], [3], [4], [5]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "cte_recursive_join",
@@ -708,7 +1351,22 @@
       "dialect": "portable",
       "sql": "WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 3) SELECT s.n, u.name FROM seq s JOIN t_user u ON u.id = s.n ORDER BY s.n",
       "exec": "rows",
-      "expect": {"rows": [[1, "张三"], [2, "李四"], [3, "王五"]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            "张三"
+          ],
+          [
+            2,
+            "李四"
+          ],
+          [
+            3,
+            "王五"
+          ]
+        ]
+      }
     },
     {
       "id": "setop_union",
@@ -717,7 +1375,19 @@
       "dialect": "portable",
       "sql": "SELECT dept_id FROM t_user WHERE id <= 2 UNION SELECT dept_id FROM t_user WHERE id >= 4 ORDER BY 1",
       "exec": "rows",
-      "expect": {"rows": [[1], [2], [3]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "setop_union_all",
@@ -726,7 +1396,22 @@
       "dialect": "portable",
       "sql": "SELECT dept_id FROM t_user WHERE id <= 2 UNION ALL SELECT dept_id FROM t_user WHERE id >= 4 ORDER BY 1",
       "exec": "rows",
-      "expect": {"rows": [[1], [1], [2], [3]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "setop_intersect",
@@ -735,7 +1420,13 @@
       "dialect": "portable",
       "sql": "SELECT dept_id FROM t_user WHERE id <= 2 INTERSECT SELECT dept_id FROM t_user WHERE id >= 1",
       "exec": "rows",
-      "expect": {"rows": [[1]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ]
+        ]
+      }
     },
     {
       "id": "setop_except",
@@ -744,7 +1435,13 @@
       "dialect": "portable",
       "sql": "SELECT dept_id FROM t_user WHERE id <= 2 EXCEPT SELECT dept_id FROM t_user WHERE id >= 4 ORDER BY 1",
       "exec": "rows",
-      "expect": {"rows": [[1]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ]
+        ]
+      }
     },
     {
       "id": "window_row_number",
@@ -753,7 +1450,30 @@
       "dialect": "portable",
       "sql": "SELECT id, ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY age DESC) AS rn FROM t_user ORDER BY dept_id, rn",
       "exec": "rows",
-      "expect": {"rows": [[1, 1], [2, 2], [3, 1], [4, 2], [5, 1]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      }
     },
     {
       "id": "window_rank",
@@ -762,7 +1482,30 @@
       "dialect": "portable",
       "sql": "SELECT id, RANK() OVER (ORDER BY dept_id) AS rk FROM t_user ORDER BY dept_id, id",
       "exec": "rows",
-      "expect": {"rows": [[1, 1], [2, 1], [3, 3], [4, 3], [5, 5]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      }
     },
     {
       "id": "window_dense_rank",
@@ -771,7 +1514,30 @@
       "dialect": "portable",
       "sql": "SELECT id, DENSE_RANK() OVER (ORDER BY dept_id) AS rk FROM t_user ORDER BY dept_id, id",
       "exec": "rows",
-      "expect": {"rows": [[1, 1], [2, 1], [3, 2], [4, 2], [5, 3]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "window_ntile",
@@ -780,7 +1546,30 @@
       "dialect": "portable",
       "sql": "SELECT id, NTILE(2) OVER (ORDER BY id) AS bucket FROM t_user ORDER BY id",
       "exec": "rows",
-      "expect": {"rows": [[1, 1], [2, 1], [3, 1], [4, 2], [5, 2]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ]
+        ]
+      }
     },
     {
       "id": "window_lag_lead",
@@ -791,11 +1580,31 @@
       "exec": "rows",
       "expect": {
         "rows": [
-          [1, null, 25],
-          [2, 30, 35],
-          [3, 25, null],
-          [4, 35, 41],
-          [5, null, null]
+          [
+            1,
+            null,
+            25
+          ],
+          [
+            2,
+            30,
+            35
+          ],
+          [
+            3,
+            25,
+            null
+          ],
+          [
+            4,
+            35,
+            41
+          ],
+          [
+            5,
+            null,
+            null
+          ]
         ]
       }
     },
@@ -808,11 +1617,31 @@
       "exec": "rows",
       "expect": {
         "rows": [
-          [1, 1, 99.9],
-          [2, 1, 299.9],
-          [3, 2, 50.5],
-          [4, 3, 300.0],
-          [5, 3, 315.5]
+          [
+            1,
+            1,
+            99.9
+          ],
+          [
+            2,
+            1,
+            299.9
+          ],
+          [
+            3,
+            2,
+            50.5
+          ],
+          [
+            4,
+            3,
+            300.0
+          ],
+          [
+            5,
+            3,
+            315.5
+          ]
         ]
       }
     },
@@ -825,11 +1654,26 @@
       "exec": "rows",
       "expect": {
         "rows": [
-          ["张三", "middle"],
-          ["李四", "middle"],
-          ["王五", "senior"],
-          ["赵六", "junior"],
-          ["孙七", "senior"]
+          [
+            "张三",
+            "middle"
+          ],
+          [
+            "李四",
+            "middle"
+          ],
+          [
+            "王五",
+            "senior"
+          ],
+          [
+            "赵六",
+            "junior"
+          ],
+          [
+            "孙七",
+            "senior"
+          ]
         ]
       }
     },
@@ -840,7 +1684,9 @@
       "dialect": "portable",
       "sql": "SELECT CASE 1 WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'other' END",
       "exec": "scalar",
-      "expect": {"value": "one"}
+      "expect": {
+        "value": "one"
+      }
     },
     {
       "id": "expr_coalesce",
@@ -851,11 +1697,26 @@
       "exec": "rows",
       "expect": {
         "rows": [
-          [1, "zhang@example.com"],
-          [2, "li@example.com"],
-          [3, "none@example.com"],
-          [4, "zhao@example.com"],
-          [5, "sun@example.com"]
+          [
+            1,
+            "zhang@example.com"
+          ],
+          [
+            2,
+            "li@example.com"
+          ],
+          [
+            3,
+            "none@example.com"
+          ],
+          [
+            4,
+            "zhao@example.com"
+          ],
+          [
+            5,
+            "sun@example.com"
+          ]
         ]
       }
     },
@@ -866,7 +1727,14 @@
       "dialect": "portable",
       "sql": "SELECT id, NULLIF(age, 35) FROM t_user WHERE id = 3",
       "exec": "rows",
-      "expect": {"rows": [[3, null]]}
+      "expect": {
+        "rows": [
+          [
+            3,
+            null
+          ]
+        ]
+      }
     },
     {
       "id": "expr_cast",
@@ -875,7 +1743,9 @@
       "dialect": "portable",
       "sql": "SELECT CAST('42' AS INTEGER) + 1",
       "exec": "scalar",
-      "expect": {"value": 43}
+      "expect": {
+        "value": 43
+      }
     },
     {
       "id": "expr_arithmetic",
@@ -884,7 +1754,17 @@
       "dialect": "portable",
       "sql": "SELECT 10 + 5, 10 - 3, 10 * 4, 10 / 3, 10 % 3",
       "exec": "rows",
-      "expect": {"rows": [[15, 7, 40, 3, 1]]}
+      "expect": {
+        "rows": [
+          [
+            15,
+            7,
+            40,
+            3,
+            1
+          ]
+        ]
+      }
     },
     {
       "id": "expr_concat_operator",
@@ -893,7 +1773,9 @@
       "dialect": "portable",
       "sql": "SELECT 'a' || 'b' || 'c'",
       "exec": "scalar",
-      "expect": {"value": "abc"}
+      "expect": {
+        "value": "abc"
+      }
     },
     {
       "id": "expr_concat_function",
@@ -902,7 +1784,9 @@
       "dialect": "sqlite",
       "sql": "SELECT CONCAT('a', 'b', 'c')",
       "exec": "scalar",
-      "expect": {"value": "abc"}
+      "expect": {
+        "value": "abc"
+      }
     },
     {
       "id": "expr_string_functions",
@@ -911,7 +1795,18 @@
       "dialect": "portable",
       "sql": "SELECT UPPER('abc'), LOWER('ABC'), LENGTH('hello'), SUBSTR('hello', 2, 3), TRIM('  x  '), REPLACE('a-b-c', '-', '+')",
       "exec": "rows",
-      "expect": {"rows": [["ABC", "abc", 5, "ell", "x", "a+b+c"]]}
+      "expect": {
+        "rows": [
+          [
+            "ABC",
+            "abc",
+            5,
+            "ell",
+            "x",
+            "a+b+c"
+          ]
+        ]
+      }
     },
     {
       "id": "expr_math_functions",
@@ -920,7 +1815,17 @@
       "dialect": "portable",
       "sql": "SELECT ROUND(3.14159, 2), ABS(-5), MOD(7, 3), MAX(1, 2), MIN(1, 2)",
       "exec": "rows",
-      "expect": {"rows": [[3.14, 5, 1, 2, 1]]}
+      "expect": {
+        "rows": [
+          [
+            3.14,
+            5,
+            1,
+            2,
+            1
+          ]
+        ]
+      }
     },
     {
       "id": "expr_iif",
@@ -929,7 +1834,9 @@
       "dialect": "sqlite",
       "sql": "SELECT iif(1 = 1, 'yes', 'no')",
       "exec": "scalar",
-      "expect": {"value": "yes"}
+      "expect": {
+        "value": "yes"
+      }
     },
     {
       "id": "expr_null_semantics",
@@ -938,7 +1845,14 @@
       "dialect": "portable",
       "sql": "SELECT NULL + 1, NULL || 'x'",
       "exec": "rows",
-      "expect": {"rows": [[null, null]]}
+      "expect": {
+        "rows": [
+          [
+            null,
+            null
+          ]
+        ]
+      }
     },
     {
       "id": "expr_in_predicate",
@@ -947,7 +1861,14 @@
       "dialect": "portable",
       "sql": "SELECT 3 IN (1, 2, 3), 4 IN (1, 2, 3)",
       "exec": "rows",
-      "expect": {"rows": [[1, 0]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "id": "expr_between_predicate",
@@ -956,7 +1877,14 @@
       "dialect": "portable",
       "sql": "SELECT 3 BETWEEN 1 AND 5, 9 BETWEEN 1 AND 5",
       "exec": "rows",
-      "expect": {"rows": [[1, 0]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            0
+          ]
+        ]
+      }
     },
     {
       "id": "expr_collate_nocase",
@@ -965,7 +1893,9 @@
       "dialect": "portable",
       "sql": "SELECT 'a' = 'A' COLLATE NOCASE",
       "exec": "scalar",
-      "expect": {"value": 1}
+      "expect": {
+        "value": 1
+      }
     },
     {
       "id": "expr_empty_string_vs_null",
@@ -974,7 +1904,15 @@
       "dialect": "portable",
       "sql": "SELECT '' IS NULL, '' = '', NULL = ''",
       "exec": "rows",
-      "expect": {"rows": [[0, 1, null]]}
+      "expect": {
+        "rows": [
+          [
+            0,
+            1,
+            null
+          ]
+        ]
+      }
     },
     {
       "id": "expr_date_functions",
@@ -983,7 +1921,15 @@
       "dialect": "sqlite",
       "sql": "SELECT DATE('2026-12-18 10:30:00'), DATETIME('2026-12-18 10:30:00', '+1 day'), STRFTIME('%Y-%m', '2026-12-18')",
       "exec": "rows",
-      "expect": {"rows": [["2026-12-18", "2026-12-19 10:30:00", "2026-12"]]}
+      "expect": {
+        "rows": [
+          [
+            "2026-12-18",
+            "2026-12-19 10:30:00",
+            "2026-12"
+          ]
+        ]
+      }
     },
     {
       "id": "expr_json_extract",
@@ -992,7 +1938,14 @@
       "dialect": "sqlite",
       "sql": "SELECT JSON_EXTRACT('{\"a\": 1, \"b\": \"x\"}', '$.a'), JSON_EXTRACT('{\"a\": 1}', '$.b')",
       "exec": "rows",
-      "expect": {"rows": [[1, null]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            null
+          ]
+        ]
+      }
     },
     {
       "id": "dml_insert_single",
@@ -1001,11 +1954,20 @@
       "dialect": "portable",
       "sql": "INSERT INTO t_dept (id, name, region) VALUES (10, '测试', '西南')",
       "exec": "execute",
-      "expect": {"rowcount": 1},
+      "expect": {
+        "rowcount": 1
+      },
       "verify": {
         "sql": "SELECT name, region FROM t_dept WHERE id = 10",
         "exec": "rows",
-        "expect": {"rows": [["测试", "西南"]]}
+        "expect": {
+          "rows": [
+            [
+              "测试",
+              "西南"
+            ]
+          ]
+        }
       }
     },
     {
@@ -1015,11 +1977,25 @@
       "dialect": "portable",
       "sql": "INSERT INTO t_dept (id, name, region) VALUES (11, 'A', '东'), (12, 'B', '西'), (13, 'C', NULL)",
       "exec": "execute",
-      "expect": {"rowcount": 3},
+      "expect": {
+        "rowcount": 3
+      },
       "verify": {
         "sql": "SELECT id FROM t_dept WHERE id >= 11 ORDER BY id",
         "exec": "rows",
-        "expect": {"rows": [[11], [12], [13]]}
+        "expect": {
+          "rows": [
+            [
+              11
+            ],
+            [
+              12
+            ],
+            [
+              13
+            ]
+          ]
+        }
       }
     },
     {
@@ -1029,11 +2005,19 @@
       "dialect": "portable",
       "sql": "INSERT INTO t_dept (id, name) VALUES (14, '默认')",
       "exec": "execute",
-      "expect": {"rowcount": 1},
+      "expect": {
+        "rowcount": 1
+      },
       "verify": {
         "sql": "SELECT region FROM t_dept WHERE id = 14",
         "exec": "rows",
-        "expect": {"rows": [[null]]}
+        "expect": {
+          "rows": [
+            [
+              null
+            ]
+          ]
+        }
       }
     },
     {
@@ -1043,11 +2027,19 @@
       "dialect": "portable",
       "sql": "INSERT INTO t_dept (id, name, region) SELECT 100 + id, name || '-copy', region FROM t_dept",
       "exec": "execute",
-      "expect": {"rowcount": 3},
+      "expect": {
+        "rowcount": 3
+      },
       "verify": {
         "sql": "SELECT name FROM t_dept WHERE id = 101",
         "exec": "rows",
-        "expect": {"rows": [["研发-copy"]]}
+        "expect": {
+          "rows": [
+            [
+              "研发-copy"
+            ]
+          ]
+        }
       }
     },
     {
@@ -1057,7 +2049,14 @@
       "dialect": "portable",
       "sql": "INSERT INTO t_dept (id, name) VALUES (20, '回传') RETURNING id, name",
       "exec": "rows",
-      "expect": {"rows": [[20, "回传"]]}
+      "expect": {
+        "rows": [
+          [
+            20,
+            "回传"
+          ]
+        ]
+      }
     },
     {
       "id": "dml_upsert_do_nothing",
@@ -1066,11 +2065,19 @@
       "dialect": "portable",
       "sql": "INSERT INTO t_dept (id, name) VALUES (1, '研发') ON CONFLICT (id) DO NOTHING",
       "exec": "execute",
-      "expect": {"rowcount": 0},
+      "expect": {
+        "rowcount": 0
+      },
       "verify": {
         "sql": "SELECT name FROM t_dept WHERE id = 1",
         "exec": "rows",
-        "expect": {"rows": [["研发"]]}
+        "expect": {
+          "rows": [
+            [
+              "研发"
+            ]
+          ]
+        }
       }
     },
     {
@@ -1080,11 +2087,20 @@
       "dialect": "portable",
       "sql": "INSERT INTO t_dept (id, name, region) VALUES (1, '研发中心', '华南北') ON CONFLICT (id) DO UPDATE SET name = excluded.name, region = excluded.region",
       "exec": "execute",
-      "expect": {"rowcount": 1},
+      "expect": {
+        "rowcount": 1
+      },
       "verify": {
         "sql": "SELECT name, region FROM t_dept WHERE id = 1",
         "exec": "rows",
-        "expect": {"rows": [["研发中心", "华南北"]]}
+        "expect": {
+          "rows": [
+            [
+              "研发中心",
+              "华南北"
+            ]
+          ]
+        }
       }
     },
     {
@@ -1094,11 +2110,19 @@
       "dialect": "portable",
       "sql": "UPDATE t_user SET age = 99 WHERE id = 1",
       "exec": "execute",
-      "expect": {"rowcount": 1},
+      "expect": {
+        "rowcount": 1
+      },
       "verify": {
         "sql": "SELECT age FROM t_user WHERE id = 1",
         "exec": "rows",
-        "expect": {"rows": [[99]]}
+        "expect": {
+          "rows": [
+            [
+              99
+            ]
+          ]
+        }
       }
     },
     {
@@ -1108,11 +2132,19 @@
       "dialect": "portable",
       "sql": "UPDATE t_user SET balance = balance + 10 WHERE id = 1",
       "exec": "execute",
-      "expect": {"rowcount": 1},
+      "expect": {
+        "rowcount": 1
+      },
       "verify": {
         "sql": "SELECT balance FROM t_user WHERE id = 1",
         "exec": "rows",
-        "expect": {"rows": [[110.5]]}
+        "expect": {
+          "rows": [
+            [
+              110.5
+            ]
+          ]
+        }
       }
     },
     {
@@ -1122,11 +2154,20 @@
       "dialect": "portable",
       "sql": "UPDATE t_user SET age = 26, email = 'new@example.com' WHERE id = 2",
       "exec": "execute",
-      "expect": {"rowcount": 1},
+      "expect": {
+        "rowcount": 1
+      },
       "verify": {
         "sql": "SELECT age, email FROM t_user WHERE id = 2",
         "exec": "rows",
-        "expect": {"rows": [[26, "new@example.com"]]}
+        "expect": {
+          "rows": [
+            [
+              26,
+              "new@example.com"
+            ]
+          ]
+        }
       }
     },
     {
@@ -1136,7 +2177,9 @@
       "dialect": "portable",
       "sql": "UPDATE t_user SET age = 1 WHERE id = 999",
       "exec": "execute",
-      "expect": {"rowcount": 0}
+      "expect": {
+        "rowcount": 0
+      }
     },
     {
       "id": "dml_delete_where",
@@ -1145,11 +2188,15 @@
       "dialect": "portable",
       "sql": "DELETE FROM t_order WHERE status = 'CANCEL'",
       "exec": "execute",
-      "expect": {"rowcount": 1},
+      "expect": {
+        "rowcount": 1
+      },
       "verify": {
         "sql": "SELECT COUNT(*) FROM t_order",
         "exec": "scalar",
-        "expect": {"value": 4}
+        "expect": {
+          "value": 4
+        }
       }
     },
     {
@@ -1159,7 +2206,9 @@
       "dialect": "portable",
       "sql": "DELETE FROM t_order WHERE remark IS NULL",
       "exec": "execute",
-      "expect": {"rowcount": 3}
+      "expect": {
+        "rowcount": 3
+      }
     },
     {
       "id": "dml_delete_all",
@@ -1168,11 +2217,15 @@
       "dialect": "portable",
       "sql": "DELETE FROM t_order_item",
       "exec": "execute",
-      "expect": {"rowcount": 4},
+      "expect": {
+        "rowcount": 4
+      },
       "verify": {
         "sql": "SELECT COUNT(*) FROM t_order_item",
         "exec": "scalar",
-        "expect": {"value": 0}
+        "expect": {
+          "value": 0
+        }
       }
     },
     {
@@ -1182,7 +2235,9 @@
       "dialect": "portable",
       "sql": "DELETE FROM t_user WHERE id IN (SELECT user_id FROM t_order WHERE amount > 100)",
       "exec": "execute",
-      "expect": {"rowcount": 2}
+      "expect": {
+        "rowcount": 2
+      }
     },
     {
       "id": "dml_insert_or_replace",
@@ -1191,11 +2246,19 @@
       "dialect": "sqlite",
       "sql": "INSERT OR REPLACE INTO t_dept (id, name, region) VALUES (1, '研发新', '华南')",
       "exec": "execute",
-      "expect": {"rowcount": 1},
+      "expect": {
+        "rowcount": 1
+      },
       "verify": {
         "sql": "SELECT name FROM t_dept WHERE id = 1",
         "exec": "rows",
-        "expect": {"rows": [["研发新"]]}
+        "expect": {
+          "rows": [
+            [
+              "研发新"
+            ]
+          ]
+        }
       }
     },
     {
@@ -1205,7 +2268,9 @@
       "dialect": "sqlite",
       "sql": "INSERT OR IGNORE INTO t_dept (id, name) VALUES (1, '另一个名字')",
       "exec": "execute",
-      "expect": {"rowcount": 0}
+      "expect": {
+        "rowcount": 0
+      }
     },
     {
       "id": "ddl_create_table",
@@ -1217,7 +2282,9 @@
       "verify": {
         "sql": "SELECT code, budget FROM t_project WHERE id = 1",
         "exec": "rows",
-        "expect": {"rows": []}
+        "expect": {
+          "rows": []
+        }
       }
     },
     {
@@ -1230,7 +2297,9 @@
       "verify": {
         "sql": "SELECT COUNT(*) FROM t_dept_copy",
         "exec": "scalar",
-        "expect": {"value": 3}
+        "expect": {
+          "value": 3
+        }
       }
     },
     {
@@ -1267,7 +2336,9 @@
       "verify": {
         "sql": "SELECT COUNT(*) FROM v_user_order",
         "exec": "scalar",
-        "expect": {"value": 5}
+        "expect": {
+          "value": 5
+        }
       }
     },
     {
@@ -1280,7 +2351,13 @@
       "verify": {
         "sql": "SELECT level FROM t_dept WHERE id = 1",
         "exec": "rows",
-        "expect": {"rows": [[1]]}
+        "expect": {
+          "rows": [
+            [
+              1
+            ]
+          ]
+        }
       }
     },
     {
@@ -1293,7 +2370,13 @@
       "verify": {
         "sql": "SELECT area FROM t_dept WHERE id = 1",
         "exec": "rows",
-        "expect": {"rows": [["华南"]]}
+        "expect": {
+          "rows": [
+            [
+              "华南"
+            ]
+          ]
+        }
       }
     },
     {
@@ -1306,7 +2389,9 @@
       "verify": {
         "sql": "SELECT COUNT(*) FROM t_department",
         "exec": "scalar",
-        "expect": {"value": 3}
+        "expect": {
+          "value": 3
+        }
       }
     },
     {
@@ -1319,7 +2404,9 @@
       "verify": {
         "sql": "SELECT COUNT(*) FROM t_dept",
         "exec": "scalar",
-        "expect": {"value": 3}
+        "expect": {
+          "value": 3
+        }
       }
     },
     {
@@ -1348,7 +2435,9 @@
       "verify": {
         "sql": "SELECT COUNT(*) FROM t_tmp",
         "exec": "scalar",
-        "expect": {"value": 0}
+        "expect": {
+          "value": 0
+        }
       }
     },
     {
@@ -1364,7 +2453,15 @@
         ],
         "sql": "SELECT id, a, b FROM t_gen",
         "exec": "rows",
-        "expect": {"rows": [[1, 3, 6]]}
+        "expect": {
+          "rows": [
+            [
+              1,
+              3,
+              6
+            ]
+          ]
+        }
       }
     },
     {
@@ -1385,7 +2482,13 @@
       "verify": {
         "sql": "SELECT name FROM t_dept WHERE id = 30",
         "exec": "rows",
-        "expect": {"rows": [["事务内"]]}
+        "expect": {
+          "rows": [
+            [
+              "事务内"
+            ]
+          ]
+        }
       }
     },
     {
@@ -1398,7 +2501,9 @@
       "verify": {
         "sql": "SELECT COUNT(*) FROM t_dept WHERE id = 31",
         "exec": "scalar",
-        "expect": {"value": 0}
+        "expect": {
+          "value": 0
+        }
       }
     },
     {
@@ -1411,7 +2516,13 @@
       "verify": {
         "sql": "SELECT id FROM t_dept WHERE id >= 32 ORDER BY id",
         "exec": "rows",
-        "expect": {"rows": [[32]]}
+        "expect": {
+          "rows": [
+            [
+              32
+            ]
+          ]
+        }
       }
     },
     {
@@ -1424,7 +2535,13 @@
       "verify": {
         "sql": "SELECT age FROM t_user WHERE id = 1",
         "exec": "rows",
-        "expect": {"rows": [[30]]}
+        "expect": {
+          "rows": [
+            [
+              30
+            ]
+          ]
+        }
       }
     },
     {
@@ -1433,9 +2550,13 @@
       "title": "命名参数单值",
       "dialect": "portable",
       "sql": "SELECT :v",
-      "params": {"v": 42},
+      "params": {
+        "v": 42
+      },
       "exec": "scalar",
-      "expect": {"value": 42}
+      "expect": {
+        "value": 42
+      }
     },
     {
       "id": "param_named_repeated",
@@ -1443,9 +2564,18 @@
       "title": "同一命名参数重复出现",
       "dialect": "portable",
       "sql": "SELECT :v, :v",
-      "params": {"v": 7},
+      "params": {
+        "v": 7
+      },
       "exec": "rows",
-      "expect": {"rows": [[7, 7]]}
+      "expect": {
+        "rows": [
+          [
+            7,
+            7
+          ]
+        ]
+      }
     },
     {
       "id": "param_named_multiple",
@@ -1453,9 +2583,19 @@
       "title": "多个命名参数",
       "dialect": "portable",
       "sql": "SELECT :a, :b",
-      "params": {"a": 1, "b": "x"},
+      "params": {
+        "a": 1,
+        "b": "x"
+      },
       "exec": "rows",
-      "expect": {"rows": [[1, "x"]]}
+      "expect": {
+        "rows": [
+          [
+            1,
+            "x"
+          ]
+        ]
+      }
     },
     {
       "id": "param_null_value",
@@ -1463,9 +2603,13 @@
       "title": "NULL 参数",
       "dialect": "portable",
       "sql": "SELECT :v IS NULL",
-      "params": {"v": null},
+      "params": {
+        "v": null
+      },
       "exec": "scalar",
-      "expect": {"value": 1}
+      "expect": {
+        "value": 1
+      }
     },
     {
       "id": "param_bool_value",
@@ -1473,9 +2617,13 @@
       "title": "布尔参数",
       "dialect": "portable",
       "sql": "SELECT :v",
-      "params": {"v": true},
+      "params": {
+        "v": true
+      },
       "exec": "scalar",
-      "expect": {"value": 1}
+      "expect": {
+        "value": 1
+      }
     },
     {
       "id": "param_positional_qmark",
@@ -1483,10 +2631,15 @@
       "title": "位置参数 ? 占位符（走裸驱动路径）",
       "dialect": "portable",
       "sql": "SELECT ? + ?",
-      "params": [1, 2],
+      "params": [
+        1,
+        2
+      ],
       "exec": "driver",
       "expect_kind": "scalar",
-      "expect": {"value": 3}
+      "expect": {
+        "value": 3
+      }
     },
     {
       "id": "param_in_expanding",
@@ -1500,9 +2653,23 @@
         "column": "id",
         "param": "ids"
       },
-      "params": {"ids": [1, 3]},
+      "params": {
+        "ids": [
+          1,
+          3
+        ]
+      },
       "exec": "rows",
-      "expect": {"rows": [[1], [3]]}
+      "expect": {
+        "rows": [
+          [
+            1
+          ],
+          [
+            3
+          ]
+        ]
+      }
     },
     {
       "id": "param_type_conversion",
@@ -1510,9 +2677,13 @@
       "title": "参数参与算术运算",
       "dialect": "portable",
       "sql": "SELECT :v + 1",
-      "params": {"v": 41},
+      "params": {
+        "v": 41
+      },
       "exec": "scalar",
-      "expect": {"value": 42}
+      "expect": {
+        "value": 42
+      }
     },
     {
       "id": "param_executemany",
@@ -1522,14 +2693,25 @@
       "exec": "executemany",
       "sql": "INSERT INTO t_event (name, payload) VALUES (:name, :payload)",
       "params": [
-        {"name": "e1", "payload": "{\"k\":1}"},
-        {"name": "e2", "payload": "{\"k\":2}"},
-        {"name": "e3", "payload": null}
+        {
+          "name": "e1",
+          "payload": "{\"k\":1}"
+        },
+        {
+          "name": "e2",
+          "payload": "{\"k\":2}"
+        },
+        {
+          "name": "e3",
+          "payload": null
+        }
       ],
       "verify": {
         "sql": "SELECT COUNT(*) FROM t_event",
         "exec": "scalar",
-        "expect": {"value": 3}
+        "expect": {
+          "value": 3
+        }
       }
     },
     {
@@ -1539,7 +2721,9 @@
       "dialect": "sqlite",
       "sql": "SELECT COUNT(*) FROM pragma_table_info('t_user')",
       "exec": "scalar",
-      "expect": {"value": 8}
+      "expect": {
+        "value": 8
+      }
     },
     {
       "id": "meta_column_default",
@@ -1548,7 +2732,9 @@
       "dialect": "sqlite",
       "sql": "SELECT dflt_value FROM pragma_table_info('t_user') WHERE name = 'is_active'",
       "exec": "scalar",
-      "expect": {"value": "1"}
+      "expect": {
+        "value": "1"
+      }
     },
     {
       "id": "meta_sqlite_master",
@@ -1557,7 +2743,25 @@
       "dialect": "sqlite",
       "sql": "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 't_%' ORDER BY name",
       "exec": "rows",
-      "expect": {"rows": [["t_dept"], ["t_event"], ["t_order"], ["t_order_item"], ["t_user"]]}
+      "expect": {
+        "rows": [
+          [
+            "t_dept"
+          ],
+          [
+            "t_event"
+          ],
+          [
+            "t_order"
+          ],
+          [
+            "t_order_item"
+          ],
+          [
+            "t_user"
+          ]
+        ]
+      }
     },
     {
       "id": "meta_not_null_columns",
@@ -1566,7 +2770,13 @@
       "dialect": "sqlite",
       "sql": "SELECT name FROM pragma_table_info('t_dept') WHERE \"notnull\" = 1 ORDER BY cid",
       "exec": "rows",
-      "expect": {"rows": [["name"]]}
+      "expect": {
+        "rows": [
+          [
+            "name"
+          ]
+        ]
+      }
     },
     {
       "id": "dialect_mysql_on_duplicate_key",
@@ -1574,7 +2784,9 @@
       "title": "MySQL ON DUPLICATE KEY UPDATE",
       "dialect": "mysql",
       "sql": "INSERT INTO t_dept (id, name) VALUES (1, 'x') ON DUPLICATE KEY UPDATE name = VALUES(name)",
-      "expect_contains": ["ON DUPLICATE KEY UPDATE"]
+      "expect_contains": [
+        "ON DUPLICATE KEY UPDATE"
+      ]
     },
     {
       "id": "dialect_mysql_backtick",
@@ -1582,8 +2794,13 @@
       "title": "MySQL 反引号标识符",
       "dialect": "mysql",
       "sql": "SELECT `id`, `name` FROM `t_user` WHERE `id` = :id",
-      "params": {"id": 1},
-      "expect_contains": ["`id`", "%s"]
+      "params": {
+        "id": 1
+      },
+      "expect_contains": [
+        "`id`",
+        "%s"
+      ]
     },
     {
       "id": "dialect_mysql_now",
@@ -1591,8 +2808,12 @@
       "title": "MySQL NOW()",
       "dialect": "mysql",
       "sql": "SELECT NOW() FROM t_user WHERE id = :id",
-      "params": {"id": 1},
-      "expect_contains": ["NOW()"]
+      "params": {
+        "id": 1
+      },
+      "expect_contains": [
+        "NOW()"
+      ]
     },
     {
       "id": "dialect_mysql_limit_comma",
@@ -1600,7 +2821,9 @@
       "title": "MySQL LIMIT offset, rowcount",
       "dialect": "mysql",
       "sql": "SELECT id FROM t_user LIMIT 5, 10",
-      "expect_contains": ["LIMIT 5, 10"]
+      "expect_contains": [
+        "LIMIT 5, 10"
+      ]
     },
     {
       "id": "dialect_mysql_json_extract",
@@ -1608,7 +2831,9 @@
       "title": "MySQL JSON_EXTRACT",
       "dialect": "mysql",
       "sql": "SELECT JSON_EXTRACT('{\"a\": 1}', '$.a')",
-      "expect_contains": ["JSON_EXTRACT"]
+      "expect_contains": [
+        "JSON_EXTRACT"
+      ]
     },
     {
       "id": "dialect_postgres_ilike",
@@ -1616,7 +2841,9 @@
       "title": "PostgreSQL ILIKE 大小写不敏感匹配",
       "dialect": "postgresql",
       "sql": "SELECT id FROM t_user WHERE name ILIKE 'ZHANG%'",
-      "expect_contains": ["ILIKE"]
+      "expect_contains": [
+        "ILIKE"
+      ]
     },
     {
       "id": "dialect_postgres_distinct_on",
@@ -1624,7 +2851,9 @@
       "title": "PostgreSQL DISTINCT ON",
       "dialect": "postgresql",
       "sql": "SELECT DISTINCT ON (dept_id) id FROM t_user ORDER BY dept_id, id",
-      "expect_contains": ["DISTINCT ON"]
+      "expect_contains": [
+        "DISTINCT ON"
+      ]
     },
     {
       "id": "dialect_postgres_filter",
@@ -1632,7 +2861,9 @@
       "title": "PostgreSQL 聚合 FILTER",
       "dialect": "postgresql",
       "sql": "SELECT COUNT(*) FILTER (WHERE amount > 100) FROM t_order",
-      "expect_contains": ["FILTER"]
+      "expect_contains": [
+        "FILTER"
+      ]
     },
     {
       "id": "dialect_postgres_jsonb_ops",
@@ -1640,7 +2871,9 @@
       "title": "PostgreSQL JSONB 运算符",
       "dialect": "postgresql",
       "sql": "SELECT payload ->> 'k' FROM t_event",
-      "expect_contains": ["->>"]
+      "expect_contains": [
+        "->>"
+      ]
     },
     {
       "id": "dialect_oracle_fetch_first",
@@ -1648,7 +2881,9 @@
       "title": "Oracle FETCH FIRST",
       "dialect": "oracle",
       "sql": "SELECT id FROM t_user ORDER BY id FETCH FIRST 3 ROWS ONLY",
-      "expect_contains": ["FETCH FIRST 3 ROWS ONLY"]
+      "expect_contains": [
+        "FETCH FIRST 3 ROWS ONLY"
+      ]
     },
     {
       "id": "dialect_oracle_rownum",
@@ -1656,7 +2891,9 @@
       "title": "Oracle ROWNUM",
       "dialect": "oracle",
       "sql": "SELECT id FROM t_user WHERE ROWNUM <= 3",
-      "expect_contains": ["ROWNUM"]
+      "expect_contains": [
+        "ROWNUM"
+      ]
     },
     {
       "id": "dialect_mssql_top",
@@ -1664,7 +2901,9 @@
       "title": "SQL Server TOP",
       "dialect": "mssql",
       "sql": "SELECT TOP 3 id FROM t_user ORDER BY id",
-      "expect_contains": ["TOP 3"]
+      "expect_contains": [
+        "TOP 3"
+      ]
     },
     {
       "id": "dialect_mssql_offset_fetch",
@@ -1672,7 +2911,9 @@
       "title": "SQL Server OFFSET ... FETCH",
       "dialect": "mssql",
       "sql": "SELECT id FROM t_user ORDER BY id OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY",
-      "expect_contains": ["OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY"]
+      "expect_contains": [
+        "OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY"
+      ]
     },
     {
       "id": "dialect_mssql_identity",
@@ -1680,7 +2921,123 @@
       "title": "SQL Server IDENTITY 自增列",
       "dialect": "mssql",
       "sql": "CREATE TABLE t_mssql (id INT IDENTITY(1,1) PRIMARY KEY, name NVARCHAR(50))",
-      "expect_contains": ["IDENTITY(1,1)"]
+      "expect_contains": [
+        "IDENTITY(1,1)"
+      ]
     }
-  ]
+  ],
+  "sharding": {
+    "description": "分片语料（第四层）：用各语言自己的分片 API 表达同一批意图，断言**结果集合**一致。各语言的分片路由算法可以不同（取模 / 哈希），所以只断言与算法无关的不变量。",
+    "table": "t_user",
+    "shard_key": "user_id",
+    "shard_count": 4,
+    "columns": [
+      "id",
+      "name",
+      "user_id"
+    ],
+    "rows": [
+      {
+        "id": 1,
+        "name": "甲",
+        "user_id": 1
+      },
+      {
+        "id": 2,
+        "name": "乙",
+        "user_id": 2
+      },
+      {
+        "id": 3,
+        "name": "丙",
+        "user_id": 3
+      },
+      {
+        "id": 4,
+        "name": "丁",
+        "user_id": 4
+      }
+    ],
+    "cases": [
+      {
+        "id": "shard_insert_routes",
+        "intent": "insert_all",
+        "expect": {
+          "inserted": 4,
+          "total_after": 4
+        }
+      },
+      {
+        "id": "shard_insert_missing_key",
+        "intent": "insert_missing_shard_key",
+        "expect": {
+          "error": true
+        }
+      },
+      {
+        "id": "shard_query_hit",
+        "intent": "query_by_shard_key",
+        "key": 1,
+        "expect": {
+          "rows_with_key": 1
+        }
+      },
+      {
+        "id": "shard_query_broadcast",
+        "intent": "query_broadcast",
+        "expect": {
+          "total": 4
+        }
+      },
+      {
+        "id": "shard_count",
+        "intent": "count_broadcast",
+        "expect": {
+          "total": 4
+        }
+      },
+      {
+        "id": "shard_update_by_key",
+        "intent": "update_by_shard_key",
+        "key": 1,
+        "expect": {
+          "affected_rows_with_key": 1,
+          "affected_total": 1
+        }
+      },
+      {
+        "id": "shard_delete_broadcast",
+        "intent": "delete_broadcast",
+        "expect": {
+          "deleted_total": 4,
+          "left": 0
+        }
+      },
+      {
+        "id": "shard_global_sort",
+        "intent": "sort_asc_by_id",
+        "expect": {
+          "order": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      {
+        "id": "shard_global_page",
+        "intent": "page",
+        "page": 2,
+        "size": 2,
+        "expect": {
+          "total": 4,
+          "ids": [
+            3,
+            4
+          ]
+        }
+      }
+    ]
+  }
 }
