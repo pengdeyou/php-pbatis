@@ -109,6 +109,26 @@ class WrapperCorpusTest extends TestCase
         return $col->eq(1);
     }
 
+    /** 数一个条件里的叶子谓词数（组算它里面的叶子 ✓）。 */
+    private function leafCount(\Pbatis\Sql\SqlElement $element): int
+    {
+        if ($element instanceof ClauseList) {
+            $n = 0;
+            foreach ($element->getClauses() as $clause) {
+                $n += $this->leafCount($clause);
+            }
+            return $n;
+        }
+        if ($element instanceof \Pbatis\Sql\UnaryExpression) {
+            // NOT 包住一个条件 ✓ IS NULL 这类后缀算 1 个叶子 ✓
+            if ($element->operator === 'NOT') {
+                return $this->leafCount($element->operand);
+            }
+            return 1;
+        }
+        return 1;
+    }
+
     /** 取编译后的参数。 */
     private function paramsOf(array $conditions): array
     {
@@ -132,10 +152,15 @@ class WrapperCorpusTest extends TestCase
             $this->applyOps($w, $case['ops'] ?? []);
 
             $conditions = $w->conditions();
+            // **叶子谓词数** ✓（嵌套方式无关 ✓ 各语言一定相同 ✓）
+            $leaves = 0;
+            foreach ($conditions as $condition) {
+                $leaves += $this->leafCount($condition);
+            }
             $this->assertSame(
-                $case['expect']['condition_count'],
-                count($conditions),
-                $case['id'] . ' 条件条数不对'
+                $case['expect']['leaf_count'],
+                $leaves,
+                $case['id'] . ' 叶子谓词数不对'
             );
 
             $params = $this->paramsOf($conditions);
