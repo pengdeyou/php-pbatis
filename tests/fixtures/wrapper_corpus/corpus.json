@@ -1,0 +1,186 @@
+{
+  "version": "1.0",
+  "name": "跨语言 Wrapper 条件集",
+  "description": "MyBatis-Plus 风格 Wrapper 的链式条件对照集。各语言按 ops 构造 Wrapper，再断言 expect 里的结构（条件条数、参数、顺序）。SQL 文本各语言渲染不同（引号/占位符），所以只断言结构，不断言 SQL 串。",
+  "cases": [
+    {
+      "id": "C01",
+      "kind": "query",
+      "title": "两个比较条件",
+      "ops": [
+        {"op": "eq", "column": "status", "value": 1},
+        {"op": "gt", "column": "age", "value": 18}
+      ],
+      "expect": {
+        "condition_count": 2,
+        "params": [1, 18]
+      }
+    },
+    {
+      "id": "C02",
+      "kind": "query",
+      "title": "六种比较全用上",
+      "ops": [
+        {"op": "eq", "column": "a", "value": 1},
+        {"op": "ne", "column": "b", "value": 2},
+        {"op": "gt", "column": "c", "value": 3},
+        {"op": "ge", "column": "d", "value": 4},
+        {"op": "lt", "column": "e", "value": 5},
+        {"op": "le", "column": "f", "value": 6}
+      ],
+      "expect": {
+        "condition_count": 6,
+        "params": [1, 2, 3, 4, 5, 6]
+      }
+    },
+    {
+      "id": "C03",
+      "kind": "query",
+      "title": "四种模糊匹配",
+      "ops": [
+        {"op": "like", "column": "name", "value": "张%"},
+        {"op": "like_left", "column": "email", "value": "a"},
+        {"op": "like_right", "column": "code", "value": "Z"},
+        {"op": "not_like", "column": "x", "value": "y"}
+      ],
+      "expect": {
+        "condition_count": 4,
+        "params": ["张%", "%a", "Z%", "y"]
+      }
+    },
+    {
+      "id": "C04",
+      "kind": "query",
+      "title": "集合与区间",
+      "ops": [
+        {"op": "in", "column": "id", "value": [1, 2, 3]},
+        {"op": "not_in", "column": "kind", "value": [9]},
+        {"op": "between", "column": "created", "value": [1, 9]}
+      ],
+      "expect": {
+        "condition_count": 3,
+        "params": [1, 2, 3, 9, 1, 9]
+      }
+    },
+    {
+      "id": "C05",
+      "kind": "query",
+      "title": "空与非空",
+      "ops": [
+        {"op": "is_null", "column": "deleted_at"},
+        {"op": "is_not_null", "column": "updated_at"}
+      ],
+      "expect": {
+        "condition_count": 2,
+        "params": []
+      }
+    },
+    {
+      "id": "C06",
+      "kind": "query",
+      "title": "OR 分组：这一组与前面所有条件 OR",
+      "ops": [
+        {"op": "eq", "column": "status", "value": 1},
+        {"op": "or", "conditions": [
+          {"op": "eq", "column": "name", "value": "张三"},
+          {"op": "eq", "column": "name", "value": "李四"}
+        ]}
+      ],
+      "expect": {
+        "condition_count": 2,
+        "params": [1, "张三", "李四"]
+      }
+    },
+    {
+      "id": "C07",
+      "kind": "query",
+      "title": "AND 组合",
+      "ops": [
+        {"op": "eq", "column": "a", "value": 1},
+        {"op": "and", "conditions": [
+          {"op": "gt", "column": "b", "value": 2},
+          {"op": "lt", "column": "c", "value": 3}
+        ]}
+      ],
+      "expect": {
+        "condition_count": 3,
+        "params": [1, 2, 3]
+      }
+    },
+    {
+      "id": "C08",
+      "kind": "query",
+      "title": "取反",
+      "ops": [
+        {"op": "eq", "column": "a", "value": 1},
+        {"op": "not", "condition": {"op": "eq", "column": "b", "value": 2}}
+      ],
+      "expect": {
+        "condition_count": 2,
+        "params": [1, 2]
+      }
+    },
+    {
+      "id": "C09",
+      "kind": "query",
+      "title": "投影与排序（不进条件）",
+      "ops": [
+        {"op": "eq", "column": "a", "value": 1}
+      ],
+      "select": ["id", "name"],
+      "order_by_asc": ["created_at"],
+      "order_by_desc": ["id"],
+      "group_by": ["dept"],
+      "expect": {
+        "condition_count": 1,
+        "params": [1]
+      }
+    },
+    {
+      "id": "C10",
+      "kind": "update",
+      "title": "更新：设置列值",
+      "ops": [
+        {"op": "eq", "column": "id", "value": 7}
+      ],
+      "sets": [
+        {"op": "set", "column": "status", "value": 2},
+        {"op": "set_if_present", "column": "tag", "value": "x"},
+        {"op": "set_if_present_null", "column": "remark", "value": null}
+      ],
+      "expect": {
+        "condition_count": 1,
+        "params": [7],
+        "set_count": 2
+      }
+    },
+    {
+      "id": "C11",
+      "kind": "update",
+      "title": "更新：自增自减与原生 SQL",
+      "ops": [
+        {"op": "eq", "column": "id", "value": 7}
+      ],
+      "sets": [
+        {"op": "incr", "column": "score", "value": 1},
+        {"op": "decr", "column": "stock", "value": 2},
+        {"op": "set_sql", "column": "flag", "value": "1"}
+      ],
+      "expect": {
+        "condition_count": 1,
+        "params": [7],
+        "set_count": 3
+      }
+    },
+    {
+      "id": "C12",
+      "kind": "query",
+      "title": "空条件",
+      "ops": [],
+      "expect": {
+        "condition_count": 0,
+        "params": []
+      }
+    }
+  ]
+}
