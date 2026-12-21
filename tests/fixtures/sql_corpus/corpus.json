@@ -2924,6 +2924,134 @@
       "expect_contains": [
         "IDENTITY(1,1)"
       ]
+    },
+    {
+      "id": "json_arrow_scalar",
+      "category": "expression",
+      "title": "JSON 箭头取值（->> 返回 SQL 标量）",
+      "dialect": "sqlite",
+      "sql": "SELECT '{\"a\": 1,\"b\": \"x\"}' ->> '$.a' AS a, '{\"a\": 1,\"b\": \"x\"}' ->> '$.b' AS b",
+      "exec": "rows",
+      "expect_contains": [
+        "->>"
+      ],
+      "expect": {
+        "rows": [
+          [
+            1,
+            "x"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_array_length",
+      "category": "expression",
+      "title": "JSON 数组长度",
+      "dialect": "sqlite",
+      "sql": "SELECT json_array_length('[10,20,30]') AS n",
+      "exec": "rows",
+      "expect_contains": [
+        "json_array_length"
+      ],
+      "expect": {
+        "rows": [
+          [
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_type",
+      "category": "expression",
+      "title": "JSON 值类型",
+      "dialect": "sqlite",
+      "sql": "SELECT json_type('{\"a\": 1}','$.a') AS t",
+      "exec": "rows",
+      "expect_contains": [
+        "json_type"
+      ],
+      "expect": {
+        "rows": [
+          [
+            "integer"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_valid",
+      "category": "expression",
+      "title": "JSON 合法性校验",
+      "dialect": "sqlite",
+      "sql": "SELECT json_valid('{\"a\": 1}') AS ok, json_valid('oops') AS bad",
+      "exec": "rows",
+      "expect_contains": [
+        "json_valid"
+      ],
+      "expect": {
+        "rows": [
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_nested_path",
+      "category": "expression",
+      "title": "JSON 嵌套路径取值",
+      "dialect": "sqlite",
+      "sql": "SELECT json_extract('{\"a\": {\"b\": 7}}','$.a.b') AS v",
+      "exec": "rows",
+      "expect_contains": [
+        "$.a.b"
+      ],
+      "expect": {
+        "rows": [
+          [
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_array_index",
+      "category": "expression",
+      "title": "JSON 数组下标取值",
+      "dialect": "sqlite",
+      "sql": "SELECT json_extract('[10,20,30]','$[1]') AS v",
+      "exec": "rows",
+      "expect_contains": [
+        "$[1]"
+      ],
+      "expect": {
+        "rows": [
+          [
+            20
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_extract_default",
+      "category": "expression",
+      "title": "JSON 路径缺失返回 NULL",
+      "dialect": "sqlite",
+      "sql": "SELECT json_extract('{\"a\": 1}','$.missing') AS v",
+      "exec": "rows",
+      "expect_contains": [
+        "json_extract"
+      ],
+      "expect": {
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
     }
   ],
   "sharding": {
