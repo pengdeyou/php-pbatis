@@ -3052,6 +3052,220 @@
           ]
         ]
       }
+    },
+    {
+      "id": "json_set",
+      "category": "expression",
+      "title": "JSON 写函数 json_set 改字段",
+      "dialect": "sqlite",
+      "sql": "SELECT json_extract(json_set('{\"a\": 1}', '$.b', 2), '$.b') AS v",
+      "exec": "rows",
+      "expect_contains": [
+        "json_set"
+      ],
+      "expect": {
+        "rows": [
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_insert",
+      "category": "expression",
+      "title": "JSON 写函数 json_insert 追加",
+      "dialect": "sqlite",
+      "sql": "SELECT json_extract(json_insert('[1, 2]', '$[2]', 3), '$[2]') AS v",
+      "exec": "rows",
+      "expect_contains": [
+        "json_insert"
+      ],
+      "expect": {
+        "rows": [
+          [
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_remove",
+      "category": "expression",
+      "title": "JSON 写函数 json_remove 删除",
+      "dialect": "sqlite",
+      "sql": "SELECT json_extract(json_remove('{\"a\": 1, \"b\": 2}', '$.a'), '$.b') AS v",
+      "exec": "rows",
+      "expect_contains": [
+        "json_remove"
+      ],
+      "expect": {
+        "rows": [
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_replace",
+      "category": "expression",
+      "title": "JSON 写函数 json_replace 替换",
+      "dialect": "sqlite",
+      "sql": "SELECT json_extract(json_replace('{\"a\": 1}', '$.a', 9), '$.a') AS v",
+      "exec": "rows",
+      "expect_contains": [
+        "json_replace"
+      ],
+      "expect": {
+        "rows": [
+          [
+            9
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_patch",
+      "category": "expression",
+      "title": "JSON 合并 json_patch",
+      "dialect": "sqlite",
+      "sql": "SELECT json_extract(json_patch('{\"a\": 1}', '{\"b\": 2}'), '$.b') AS v",
+      "exec": "rows",
+      "expect_contains": [
+        "json_patch"
+      ],
+      "expect": {
+        "rows": [
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_group_array",
+      "category": "expression",
+      "title": "JSON 聚合 json_group_array",
+      "dialect": "sqlite",
+      "sql": "SELECT json_array_length(json_group_array(x)) AS n, json_extract(json_group_array(x), '$[0]') AS f FROM (SELECT 10 AS x UNION ALL SELECT 20)",
+      "exec": "rows",
+      "expect_contains": [
+        "json_group_array"
+      ],
+      "expect": {
+        "rows": [
+          [
+            2,
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_group_object",
+      "category": "expression",
+      "title": "JSON 聚合 json_group_object",
+      "dialect": "sqlite",
+      "sql": "SELECT json_extract(json_group_object(k, v), '$.a') AS a FROM (SELECT 'a' AS k, 1 AS v UNION ALL SELECT 'b' AS k, 2 AS v)",
+      "exec": "rows",
+      "expect_contains": [
+        "json_group_object"
+      ],
+      "expect": {
+        "rows": [
+          [
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_each",
+      "category": "expression",
+      "title": "JSON 表函数 json_each",
+      "dialect": "sqlite",
+      "sql": "SELECT sum(value) AS s FROM json_each('[1, 2, 3]')",
+      "exec": "rows",
+      "expect_contains": [
+        "json_each"
+      ],
+      "expect": {
+        "rows": [
+          [
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_tree",
+      "category": "expression",
+      "title": "JSON 表函数 json_tree",
+      "dialect": "sqlite",
+      "sql": "SELECT count(*) AS n FROM json_tree('{\"a\": {\"b\": 1}}')",
+      "exec": "rows",
+      "expect_contains": [
+        "json_tree"
+      ],
+      "expect": {
+        "rows": [
+          [
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ddl_expr_index",
+      "category": "ddl",
+      "title": "表达式索引（lower 函数索引）",
+      "dialect": "sqlite",
+      "sql": "CREATE INDEX idx_user_lower_name ON t_user (lower(name))",
+      "exec": "execute",
+      "expect_contains": [
+        "lower(name)"
+      ],
+      "verify": {
+        "setup": [
+          "INSERT INTO t_user (id, name, dept_id) VALUES (999, 'Alice', 10)"
+        ],
+        "sql": "SELECT name FROM t_user WHERE lower(name) = 'alice'",
+        "exec": "rows",
+        "expect": {
+          "rows": [
+            [
+              "Alice"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ddl_generated_virtual",
+      "category": "ddl",
+      "title": "生成列（VIRTUAL）自动计算",
+      "dialect": "sqlite",
+      "sql": "CREATE TABLE t_gen_v (a INTEGER, b INTEGER GENERATED ALWAYS AS (a * 2) VIRTUAL)",
+      "exec": "execute",
+      "expect_contains": [
+        "VIRTUAL"
+      ],
+      "verify": {
+        "setup": [
+          "INSERT INTO t_gen_v (a) VALUES (7)"
+        ],
+        "sql": "SELECT a, b FROM t_gen_v",
+        "exec": "rows",
+        "expect": {
+          "rows": [
+            [
+              7,
+              14
+            ]
+          ]
+        }
+      }
     }
   ],
   "sharding": {
