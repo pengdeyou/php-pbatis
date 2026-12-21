@@ -1291,7 +1291,10 @@ class Session
     /** 审计字段的写入值：属性声明为 DateTimeInterface 时写对象，否则写格式化字符串。 */
     private function audit_value(object $entity, string $property, \DateTimeImmutable $now): mixed
     {
-        $type = PropertyAccessor::property($entity, $property)?->getType();
+        // 点路径（嵌入字段）取叶子声明类的属性类型
+        $type = strpos($property, '.') !== false
+            ? $this->pathLeafReflection($entity, $property)?->getType()
+            : PropertyAccessor::property($entity, $property)?->getType();
         if ($type instanceof \ReflectionNamedType
             && !$type->isBuiltin()
             && is_a($type->getName(), \DateTimeInterface::class, true)
@@ -1821,7 +1824,9 @@ class Session
         if ($value === null || !is_string($value)) {
             return $value;
         }
-        $type = PropertyAccessor::property($entity, $column->property)?->getType();
+        $type = strpos($column->property, '.') !== false
+            ? $this->pathLeafReflection($entity, $column->property)?->getType()
+            : PropertyAccessor::property($entity, $column->property)?->getType();
         if ($type instanceof \ReflectionNamedType
             && !$type->isBuiltin()
             && is_a($type->getName(), \DateTimeInterface::class, true)
@@ -1844,6 +1849,9 @@ class Session
 
     public function propertyValue(object $entity, string $property): mixed
     {
+        if (strpos($property, '.') !== false) {
+            return PropertyAccessor::getPath($entity, $property);
+        }
         $reflection = PropertyAccessor::property($entity, $property);
         if ($reflection === null || !$reflection->isInitialized($entity)) {
             return null;
@@ -1860,7 +1868,13 @@ class Session
 
     public function setPropertyValue(object $entity, string $property, mixed $value): void
     {
-        $reflection = PropertyAccessor::property($entity, $property);
+        $isPath = strpos($property, '.') !== false;
+        if ($isPath) {
+            // 叶子段的类型用于 DateTime 转换；嵌入链中间对象未初始化时按声明类型反射
+            $reflection = $this->pathLeafReflection($entity, $property);
+        } else {
+            $reflection = PropertyAccessor::property($entity, $property);
+        }
         if ($reflection === null) {
             throw new \ReflectionException(sprintf('Property %s::$%s does not exist', $entity::class, $property));
         }
@@ -1877,7 +1891,42 @@ class Session
                 }
             }
         }
-        $reflection->setValue($entity, $value);
+        if ($isPath) {
+            PropertyAccessor::setPath($entity, $property, $value);
+        } else {
+            $reflection->setValue($entity, $value);
+        }
+    }
+
+    /**
+     * 定位点路径末段的 ReflectionProperty（嵌入链中间对象未初始化时按声明类型反射）。
+     */
+    private function pathLeafReflection(object $entity, string $path): ?\ReflectionProperty
+    {
+        $segments = explode('.', $path);
+        $leaf = array_pop($segments);
+        $cursor = $entity;
+        foreach ($segments as $segment) {
+            $ref = PropertyAccessor::property($cursor, $segment);
+            if ($ref === null) {
+                return null;
+            }
+            $next = $ref->isInitialized($cursor) ? $ref->getValue($cursor) : null;
+            if (is_object($next)) {
+                $cursor = $next;
+                continue;
+            }
+            // 未初始化：用声明类型类作为游标继续向下找
+            $type = $ref->getType();
+            if (!$type instanceof \ReflectionNamedType || $type->isBuiltin() || !class_exists($type->getName())) {
+                return null;
+            }
+            $cursor = new \ReflectionClass($type->getName());
+        }
+        if ($cursor instanceof \ReflectionClass) {
+            return $cursor->hasProperty($leaf) ? $cursor->getProperty($leaf) : null;
+        }
+        return PropertyAccessor::property($cursor, $leaf);
     }
 
     /** 原值快照。 */

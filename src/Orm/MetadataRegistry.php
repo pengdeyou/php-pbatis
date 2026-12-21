@@ -8,6 +8,7 @@ use Pbatis\Orm\Attribute\Column;
 use Pbatis\Orm\Attribute\CreatedAt;
 use Pbatis\Orm\Attribute\DiscriminatorColumn;
 use Pbatis\Orm\Attribute\DiscriminatorValue;
+use Pbatis\Orm\Attribute\Embedded;
 use Pbatis\Orm\Attribute\Entity;
 use Pbatis\Orm\Attribute\Id;
 use Pbatis\Orm\Attribute\Inheritance;
@@ -123,8 +124,16 @@ class MetadataRegistry
         $updatedAtColumn = null;
         $tenantColumn = null;
 
-        foreach ($this->collectProperties($reflection) as $property) {
-            $name = $property->getName();
+        // 已占用的物理列名 → 首次出现的属性路径（用于嵌入摊平的列名冲突检测）
+        $usedColumnNames = [];
+
+        foreach ($this->flattenProperties($reflection) as $entry) {
+            /** @var \ReflectionProperty $property */
+            $property = $entry['property'];
+            /** @var string $name 属性访问路径（嵌入字段为点路径，如 base.tenantId） */
+            $name = $entry['path'];
+            /** @var string $prefix 嵌入列名前缀 */
+            $prefix = $entry['prefix'];
             if ($property->isStatic()) {
                 continue;
             }
@@ -199,7 +208,18 @@ class MetadataRegistry
 
             $instance = $columnAttribute !== null ? $columnAttribute->newInstance() : new Column();
             $isPrimaryKey = $idAttribute !== null || $instance->autoincrement;
-            $columnName = $instance->name ?? $this->snakeCase($name);
+            // 点路径（嵌入字段）取末段做列名推导；显式列名优先，再叠嵌入前缀
+            $leafName = strrpos($name, '.') !== false ? substr($name, strrpos($name, '.') + 1) : $name;
+            $columnName = $prefix . ($instance->name ?? $this->snakeCase($leafName));
+            if (isset($usedColumnNames[$columnName]) && $usedColumnNames[$columnName] !== $name) {
+                throw PbatisException::mappingError(sprintf(
+                    '列名冲突：%s 与 %s 都映射到列 %s',
+                    $usedColumnNames[$columnName],
+                    $name,
+                    $columnName
+                ));
+            }
+            $usedColumnNames[$columnName] = $name;
             $isAudit = $createdAtAttribute !== null || $updatedAtAttribute !== null;
             $type = $this->resolve_type($instance, $property, $isAudit, $versionAttribute !== null);
             $columns[$name] = new ColumnMetadata(
@@ -214,11 +234,16 @@ class MetadataRegistry
                 $instance->foreignKey,
             );
             if ($inheritanceStrategy === 'JOINED') {
-                $declaringClass = (new \ReflectionProperty($entityClass, $name))
-                    ->getDeclaringClass()->getName();
-                $propertyTables[$name] = $declaringClass === $entityClass
-                    ? $tableName
-                    : $rootTableName;
+                // 嵌入字段（点路径）随宿主实体归属；普通字段按声明类归属
+                if (strpos($name, '.') !== false) {
+                    $propertyTables[$name] = $rootTableName;
+                } else {
+                    $declaringClass = (new \ReflectionProperty($entityClass, $name))
+                        ->getDeclaringClass()->getName();
+                    $propertyTables[$name] = $declaringClass === $entityClass
+                        ? $tableName
+                        : $rootTableName;
+                }
             } elseif ($inheritanceStrategy === 'SINGLE_TABLE') {
                 $propertyTables[$name] = $rootTableName;
             }
@@ -340,6 +365,64 @@ class MetadataRegistry
     }
 
     /** 推断列类型。 */
+    /**
+     * 展开属性列表：普通属性原样；#[Embedded] 属性递归摊平其内部字段。
+     *
+     * 返回条目含：
+     *   - property  ReflectionProperty（列属性本身，承载 #[Column]/#[Id] 等注解）
+     *   - path      属性访问路径（嵌入字段为点路径，如 base.tenantId）
+     *   - prefix    嵌入列名前缀（逐层累加）
+     *
+     * @param class-string[] $stack 正在展开的嵌入类栈（循环检测）
+     * @return array<int, array{property: \ReflectionProperty, path: string, prefix: string}>
+     */
+    private function flattenProperties(
+        \ReflectionClass $reflection,
+        string $basePath = '',
+        string $basePrefix = '',
+        array $stack = [],
+    ): array {
+        $stack[] = $reflection->getName();
+        $out = [];
+        foreach ($this->collectProperties($reflection) as $property) {
+            if ($property->isStatic()) {
+                continue;
+            }
+            $embedded = $property->getAttributes(Embedded::class)[0] ?? null;
+            if ($embedded === null) {
+                $path = $basePath === '' ? $property->getName() : $basePath . '.' . $property->getName();
+                $out[] = ['property' => $property, 'path' => $path, 'prefix' => $basePrefix];
+                continue;
+            }
+
+            $type = $property->getType();
+            if (!$type instanceof \ReflectionNamedType || $type->isBuiltin()) {
+                throw PbatisException::mappingError(
+                    '#[Embedded] 属性 ' . $property->getName() . ' 必须声明为对象类类型'
+                );
+            }
+            $embeddedClass = $type->getName();
+            if (in_array($embeddedClass, $stack, true)) {
+                throw PbatisException::mappingError(
+                    '#[Embedded] 循环引用：' . implode(' → ', $stack) . ' → ' . $embeddedClass
+                );
+            }
+            if (!class_exists($embeddedClass)) {
+                throw PbatisException::mappingError('嵌入类不存在：' . $embeddedClass);
+            }
+            $instance = $embedded->newInstance();
+            $path = $basePath === '' ? $property->getName() : $basePath . '.' . $property->getName();
+            $prefix = $basePrefix . $instance->prefix;
+            $out = array_merge($out, $this->flattenProperties(
+                new \ReflectionClass($embeddedClass),
+                $path,
+                $prefix,
+                $stack
+            ));
+        }
+        return $out;
+    }
+
     /**
      * 收集实体的全部属性（含**父类 private 属性**）。
      *
